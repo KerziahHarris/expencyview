@@ -6,6 +6,7 @@ import 'budget_page.dart';
 import 'calculator_page.dart';
 import 'chart_page.dart';
 import 'learn_page.dart';
+import 'page_chrome.dart';
 import 'home_page.dart';
 import 'settings_page.dart';
 import 'store.dart';
@@ -36,15 +37,22 @@ class ExpenseApp extends StatelessWidget {
     // every edit).
     return ValueListenableBuilder<(bool, double, bool)>(
       valueListenable: store.appearance,
-      builder: (context, look, _) => MaterialApp(
-        title: 'ExpencyView',
-        debugShowCheckedModeBanner: false,
-        theme: look.$3 ? _lightHigh : _light,
-        darkTheme: look.$3 ? _darkHigh : _dark,
-        themeMode: look.$1 ? ThemeMode.dark : ThemeMode.light,
-        builder: (context, child) => UiScale(textScale: look.$2, child: child!),
-        home: AppShell(store: store),
-      ),
+      builder: (context, look, _) {
+        final colors = look.$3
+            ? (look.$1 ? AppColors.darkHigh : AppColors.lightHigh)
+            : (look.$1 ? AppColors.dark : AppColors.light);
+        setPageColor(colors.background);
+        return MaterialApp(
+          title: 'ExpencyView',
+          debugShowCheckedModeBanner: false,
+          theme: look.$3 ? _lightHigh : _light,
+          darkTheme: look.$3 ? _darkHigh : _dark,
+          themeMode: look.$1 ? ThemeMode.dark : ThemeMode.light,
+          builder: (context, child) =>
+              UiScale(textScale: look.$2, child: child!),
+          home: AppShell(store: store),
+        );
+      },
     );
   }
 }
@@ -485,9 +493,9 @@ class _BottomBar extends StatelessWidget {
 
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.only(bottom: 4),
+      minimum: const EdgeInsets.only(bottom: 12),
       child: Padding(
-        padding: const EdgeInsets.only(top: 4),
+        padding: const EdgeInsets.only(top: 6),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

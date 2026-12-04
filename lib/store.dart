@@ -8,7 +8,7 @@ import 'budget.dart';
 import 'models.dart';
 
 /// Current app version, shown on App Info.
-const appVersion = '1.4';
+const appVersion = '1.4.1';
 
 /// What kind of release [appVersion] is, shown next to it on App Info
 /// (e.g. 'Hotfix'); empty for a regular release.
@@ -454,6 +454,7 @@ class ExpenseStore extends ChangeNotifier {
   void setTextScale(double v) {
     textScale = v.clamp(minTextScale, maxTextScale);
     _changed();
+    saveNow();
   }
 
   /// Switches one recommended line on/off for the totals.
@@ -488,6 +489,7 @@ class ExpenseStore extends ChangeNotifier {
   void setDarkMode(bool v) {
     darkMode = v;
     _changed();
+    saveNow(); // look settings are saved right away, never batched
   }
 
   void markTourDone() {
@@ -506,6 +508,7 @@ class ExpenseStore extends ChangeNotifier {
   void setHighContrast(bool v) {
     highContrast = v;
     _changed();
+    saveNow(); // look settings are saved right away, never batched
   }
 
   void setShowCycleCosts(bool v) {
