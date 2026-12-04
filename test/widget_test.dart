@@ -313,8 +313,8 @@ void main() {
     expect(find.text('Monthly Expense'), findsOneWidget);
     expect(find.text('\$1,000'), findsNWidgets(2)); // card + row
     expect(find.text('Rent'), findsOneWidget);
-    expect(find.byIcon(Icons.pie_chart_rounded), findsNothing);
-    expect(find.byIcon(Icons.home_rounded), findsNothing);
+    // Chart needs income (Learn / Calculator are always there).
+    expect(find.byTooltip('Chart'), findsNothing);
 
     store.setIncome(2500);
     await tester.pump();
@@ -325,7 +325,7 @@ void main() {
     expect(find.byIcon(Icons.home_rounded), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.pie_chart_rounded));
-    await tester.pump();
+    await tester.pumpAndSettle(); // pages slide now
     expect(find.text('Where your money goes'), findsOneWidget);
   });
 }

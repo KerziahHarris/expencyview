@@ -202,7 +202,7 @@ class _BudgetPageState extends State<BudgetPage> {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
         Text(
-          'Recommended budget',
+          'Estimated Budget',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 26, color: context.colors.text),
         ),

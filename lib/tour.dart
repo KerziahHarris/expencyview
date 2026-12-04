@@ -795,6 +795,7 @@ class _TourPageState extends State<TourPage> {
     FocusManager.instance.primaryFocus?.unfocus();
     if (save) _save();
     if (_current == _Step.done) {
+      widget.store.markTourDone();
       Navigator.of(context).pop();
       return;
     }
@@ -1239,7 +1240,7 @@ class _TourPageState extends State<TourPage> {
           children: [
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Show the recommended budget'),
+              title: const Text('Show the Estimated Budget'),
               subtitle: const Text(
                 'Adds a Budget tab that suggests how to split your income '
                 'and compares it with what you entered.',

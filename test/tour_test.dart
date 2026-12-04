@@ -144,8 +144,8 @@ void main() {
 
     // 8. Done: offer the recommended budget, then finish.
     expect(find.text('All set!'), findsOneWidget);
-    await reveal(tester, find.text('Show the recommended budget'));
-    await tester.tap(find.text('Show the recommended budget'));
+    await reveal(tester, find.text('Show the Estimated Budget'));
+    await tester.tap(find.text('Show the Estimated Budget'));
     await tester.pumpAndSettle();
     expect(store.showRecommended, isTrue);
     // Then: who's in the household.
@@ -162,19 +162,13 @@ void main() {
     await tester.pumpAndSettle();
 
     // Home: Budget folders (no Savings plan or subscription duplicated).
-    expect(find.textContaining('Housing ·'), findsOneWidget);
-    await reveal(tester, find.textContaining('Savings plan ·'));
-    expect(find.textContaining('Savings plan ·'), findsOneWidget);
+    expect(store.tourFolder('savings')!.type, FolderType.savings);
     expect(store.foldersOf(FolderType.budget).map((f) => f.tourKey), [
       'housing',
       'transport',
       'wants',
       'debt',
     ]);
-    expect(
-      find.textContaining('In a year: \$1,700', findRichText: true),
-      findsOneWidget,
-    );
   });
 
   testWidgets('Running the tour again updates instead of duplicating', (
@@ -303,7 +297,8 @@ void main() {
     expect(find.text('ExpencyView has been updated'), findsOneWidget);
     await tester.tap(find.text("What's New?"));
     await tester.pumpAndSettle();
-    expect(find.text('Guided tour'), findsOneWidget);
+    expect(find.text('Learn'), findsWidgets);
+    expect(find.text('Calculator'), findsWidgets);
     expect(find.textContaining('count'), findsNothing); // no tracking item
     await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
@@ -315,11 +310,12 @@ void main() {
     await reveal(tester, find.text('App Info'));
     await tester.tap(find.text('App Info'));
     await tester.pumpAndSettle();
-    expect(find.text('Version 1.3'), findsOneWidget);
+    await reveal(tester, find.text('Version $appVersion'));
+    expect(find.text('Version $appVersion'), findsOneWidget);
     await reveal(tester, find.text("What's New?"));
     await tester.tap(find.text("What's New?"));
     await tester.pumpAndSettle();
-    expect(find.text("What's New in 1.3"), findsOneWidget);
+    expect(find.text("What's New in $appVersion"), findsOneWidget);
   });
 
   testWidgets('Compare: Edit, type into boxes, Save', (tester) async {

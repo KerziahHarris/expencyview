@@ -646,23 +646,37 @@ class _FilePill extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    money(file.value),
-                    style: TextStyle(
-                      fontSize: 17,
-                      color: context.colors.text,
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                  if (showCycle || file.cycle != BillingCycle.monthly)
-                    Text(
-                      ' / ${file.cycle.short}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: context.colors.muted,
+                  // Shrinks (never overflows) with very large text.
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            money(file.value),
+                            style: TextStyle(
+                              fontSize: 17,
+                              color: context.colors.text,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          if (showCycle || file.cycle != BillingCycle.monthly)
+                            Text(
+                              ' / ${file.cycle.short}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: context.colors.muted,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
+                  ),
                 ],
               ),
             ),
@@ -720,7 +734,7 @@ class _RecommendedFolderState extends State<_RecommendedFolder> {
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
-                      'Recommended budget · ${money(total.roundToDouble())}',
+                      'Estimated Budget · ${money(total.roundToDouble())}',
                       style: TextStyle(
                         fontSize: 17,
                         color: context.colors.text,
@@ -974,12 +988,18 @@ class _Section extends StatelessWidget {
                 ),
               ),
               if (onAdd != null)
-                TextButton.icon(
-                  onPressed: onAdd,
-                  icon: Icon(addIcon, size: 18),
-                  label: Text(addLabel),
-                  style: TextButton.styleFrom(
-                    foregroundColor: context.colors.muted,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: onAdd,
+                      icon: Icon(addIcon, size: 18),
+                      label: Text(addLabel),
+                      style: TextButton.styleFrom(
+                        foregroundColor: context.colors.muted,
+                      ),
+                    ),
                   ),
                 ),
             ],

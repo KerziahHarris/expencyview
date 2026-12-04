@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'accessibility.dart';
 import 'budget_page.dart';
+import 'feedback_page.dart';
 import 'models.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -51,201 +52,250 @@ class _SettingsPageState extends State<SettingsPage> {
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const _Heading('Income'),
-            const SizedBox(height: 4),
             Text(
-              'How do you want to enter your money?',
-              style: TextStyle(color: context.colors.muted),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final f in PayFrequency.values)
-                  ChoiceChip(
-                    label: Text(f.label),
-                    selected: store.payFrequency == f,
-                    showCheckmark: false,
-                    onSelected: (_) => store.setPayFrequency(f),
-                  ),
-              ],
+              'Set up your money first, then choose what you see.',
+              style: TextStyle(color: context.colors.textSecondary),
             ),
             const SizedBox(height: 16),
-            TextField(
-              controller: _pay,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-              ],
-              decoration: InputDecoration(
-                labelText: store.payFrequency.amountLabel,
-                helperText: store.usesBalance
-                    ? 'Money you have right now. Expenses are taken straight '
-                          'from it, with no weekly or monthly conversions.'
-                    : 'After taxes',
-                helperMaxLines: 3,
-                prefixText: '\$ ',
-                border: const OutlineInputBorder(),
-              ),
-              onChanged: _savePay,
-            ),
-            if (store.hasIncome) ...[
-              const SizedBox(height: 16),
-              _Breakdown(store: store),
-            ],
-            const SizedBox(height: 28),
-            const _Heading('Home page'),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                store.usesBalance
-                    ? 'Show Remaining Balance'
-                    : 'Show Remaining Income',
-              ),
-              subtitle: const Text(
-                'What\'s left after expenses and savings taken from it',
-              ),
-              value: store.showWhatsLeft,
-              onChanged: store.hasIncome ? store.setShowWhatsLeft : null,
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Show daily, weekly and yearly costs'),
-              subtitle: const Text(
-                'Under Monthly Expense, in their own amounts',
-              ),
-              value: store.showCycleCosts,
-              onChanged: store.setShowCycleCosts,
-            ),
-            for (final t in FolderType.containers)
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('Show ${t.label}'),
-                value: store.showsSection(t),
-                onChanged: (v) => store.setShowSection(t, v),
-              ),
-            if (!store.hasIncome)
-              Text(
-                'Enter your income to unlock Remaining Income, the chart '
-                'and the recommended budget.',
-                style: TextStyle(color: context.colors.muted),
-              ),
-            const SizedBox(height: 28),
-            const _Heading('Budget'),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                Icons.map_outlined,
-                color: context.colors.expenseBlue,
-              ),
-              title: const Text('Edit Budget'),
-              subtitle: const Text('Go through the guided tour again'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => confirmEditBudget(context, store),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Show my budget on home'),
-              subtitle: const Text('Your Budget folders, at the top of home'),
-              value: store.currentOnHome,
-              onChanged: store.setCurrentOnHome,
-            ),
-            if (store.currentOnHome) ...[
-              SwitchListTile(
-                contentPadding: const EdgeInsets.only(left: 16),
-                title: const Text('Count it in my totals'),
-                subtitle: Text(
-                  store.currentCounts
-                      ? 'Counted in Monthly Expense and Remaining Income'
-                      : 'Off — shown for reference only',
+            _Group(
+              icon: Icons.payments_outlined,
+              title: '1. Your income',
+              subtitle: 'How you get paid and how much (after taxes).',
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final f in PayFrequency.values)
+                      ChoiceChip(
+                        label: Text(f.label),
+                        selected: store.payFrequency == f,
+                        showCheckmark: false,
+                        onSelected: (_) => store.setPayFrequency(f),
+                      ),
+                  ],
                 ),
-                value: store.currentCounts,
-                onChanged: store.setCurrentCounts,
-              ),
-              if (store.currentCounts) const _DuplicateWarning(),
-            ],
-            const SizedBox(height: 28),
-            const _Heading('Recommended budget'),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Show recommended budget'),
-              subtitle: const Text(
-                'Adds a Budget tab that splits your income into everyday '
-                'categories for your household',
-              ),
-              value: store.showRecommended,
-              onChanged: store.hasIncome ? store.setShowRecommended : null,
-            ),
-            if (store.showRecommended && store.hasIncome) ...[
-              const SizedBox(height: 4),
-              HouseholdStepper(store: store),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Show recommended budget as a folder'),
-                subtitle: const Text('Read-only; it updates on its own'),
-                value: store.recommendedOnHome,
-                onChanged: store.setRecommendedOnHome,
-              ),
-              if (store.recommendedOnHome) ...[
-                SwitchListTile(
-                  contentPadding: const EdgeInsets.only(left: 16),
-                  title: const Text('Count it in my totals'),
-                  subtitle: Text(
-                    store.recommendedCounts
-                        ? 'Counted in Monthly Expense and Remaining Income'
-                        : 'Off — shown as a guide only',
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _pay,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
-                  value: store.recommendedCounts,
-                  onChanged: store.setRecommendedCounts,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  ],
+                  decoration: InputDecoration(
+                    labelText: store.payFrequency.amountLabel,
+                    helperText: store.usesBalance
+                        ? 'Money you have right now. Expenses are taken '
+                              'straight from it, with no weekly or monthly '
+                              'conversions.'
+                        : 'After taxes',
+                    helperMaxLines: 3,
+                    prefixText: '\$ ',
+                    border: const OutlineInputBorder(),
+                  ),
+                  onChanged: _savePay,
                 ),
-                if (store.recommendedCounts) const _DuplicateWarning(),
+                if (store.hasIncome) ...[
+                  const SizedBox(height: 16),
+                  _Breakdown(store: store),
+                ],
               ],
-            ],
-            const SizedBox(height: 28),
-            const _Heading('Appearance'),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              secondary: Icon(
-                store.darkMode
-                    ? Icons.dark_mode_outlined
-                    : Icons.light_mode_outlined,
-              ),
-              title: const Text('Dark mode'),
-              subtitle: Text(store.darkMode ? 'On' : 'Off — light mode'),
-              value: store.darkMode,
-              onChanged: store.setDarkMode,
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.accessibility_new),
-              title: const Text('Accessibility'),
-              subtitle: Text('Text size: ${(store.textScale * 100).round()}%'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => AccessibilityPage(store: store),
+            _Group(
+              icon: Icons.account_balance_wallet_outlined,
+              title: '2. Your budget',
+              subtitle: 'Your own budget folders, and an optional estimate.',
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.map_outlined,
+                    color: context.colors.expenseBlue,
+                  ),
+                  title: const Text('Edit Budget'),
+                  subtitle: const Text('Go through the guided tour again'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => confirmEditBudget(context, store),
                 ),
-              ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Show my budget on home'),
+                  subtitle: const Text(
+                    'Your Budget folders, at the top of home',
+                  ),
+                  value: store.currentOnHome,
+                  onChanged: store.setCurrentOnHome,
+                ),
+                if (store.currentOnHome)
+                  SwitchListTile(
+                    contentPadding: const EdgeInsets.only(left: 16),
+                    title: const Text('Count it in my totals'),
+                    subtitle: Text(
+                      store.currentCounts
+                          ? 'Counted in Monthly Expense and Remaining Income'
+                          : 'Off — shown for reference only',
+                    ),
+                    value: store.currentCounts,
+                    onChanged: store.setCurrentCounts,
+                  ),
+                Divider(color: context.colors.cardBorder, height: 24),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Show Estimated Budget'),
+                  subtitle: Text(
+                    store.hasIncome
+                        ? 'Adds a Budget tab that splits your income into '
+                              'everyday categories for your household'
+                        : 'Enter your income above to use this',
+                  ),
+                  value: store.showRecommended,
+                  onChanged: store.hasIncome ? store.setShowRecommended : null,
+                ),
+                if (store.showRecommended && store.hasIncome) ...[
+                  const SizedBox(height: 4),
+                  HouseholdStepper(store: store),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Show Estimated Budget as a folder'),
+                    subtitle: const Text('Read-only; it updates on its own'),
+                    value: store.recommendedOnHome,
+                    onChanged: store.setRecommendedOnHome,
+                  ),
+                  if (store.recommendedOnHome)
+                    SwitchListTile(
+                      contentPadding: const EdgeInsets.only(left: 16),
+                      title: const Text('Count it in my totals'),
+                      subtitle: Text(
+                        store.recommendedCounts
+                            ? 'Counted in Monthly Expense and Remaining '
+                                  'Income'
+                            : 'Off — shown as a guide only',
+                      ),
+                      value: store.recommendedCounts,
+                      onChanged: store.setRecommendedCounts,
+                    ),
+                ],
+              ],
             ),
-            const SizedBox(height: 20),
-            Divider(color: context.colors.cardBorder),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.info_outline, color: context.colors.muted),
-              title: Text(
-                'App Info',
-                style: TextStyle(color: context.colors.muted, fontSize: 15),
-              ),
-              trailing: Icon(Icons.chevron_right, color: context.colors.muted),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const AppInfoPage()),
-              ),
+            _Group(
+              icon: Icons.home_outlined,
+              title: '3. Home page',
+              subtitle: 'Choose what shows on home.',
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    store.usesBalance
+                        ? 'Show Remaining Balance'
+                        : 'Show Remaining Income',
+                  ),
+                  subtitle: Text(
+                    store.hasIncome
+                        ? 'What\'s left after expenses and savings taken '
+                              'from it'
+                        : 'Enter your income above to use this',
+                  ),
+                  value: store.showWhatsLeft,
+                  onChanged: store.hasIncome ? store.setShowWhatsLeft : null,
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Show daily, weekly and yearly costs'),
+                  subtitle: const Text(
+                    'Under Monthly Expense, in their own amounts',
+                  ),
+                  value: store.showCycleCosts,
+                  onChanged: store.setShowCycleCosts,
+                ),
+                for (final t in FolderType.containers)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('Show ${t.label}'),
+                    value: store.showsSection(t),
+                    onChanged: (v) => store.setShowSection(t, v),
+                  ),
+              ],
             ),
+            _Group(
+              icon: Icons.visibility_outlined,
+              title: '4. Look & accessibility',
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: Icon(
+                    store.darkMode
+                        ? Icons.dark_mode_outlined
+                        : Icons.light_mode_outlined,
+                  ),
+                  title: const Text('Dark mode'),
+                  subtitle: Text(store.darkMode ? 'On' : 'Off — light mode'),
+                  value: store.darkMode,
+                  onChanged: store.setDarkMode,
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.accessibility_new),
+                  title: const Text('Accessibility'),
+                  subtitle: Text(
+                    'Text size ${(store.textScale * 100).round()}% · '
+                    'High contrast ${store.highContrast ? 'on' : 'off'}',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => AccessibilityPage(store: store),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            _Group(
+              icon: Icons.help_outline,
+              title: 'Help & about',
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.rate_review_outlined,
+                    color: context.colors.expenseBlue,
+                  ),
+                  title: const Text('Send feedback'),
+                  subtitle: const Text(
+                    'Ideas, problems, anything you\'d change',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const FeedbackPage(),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.auto_awesome_outlined),
+                  title: const Text("What's New?"),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => showWhatsNew(context),
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.info_outline),
+                  title: const Text('App Info'),
+                  subtitle: const Text('About the app and your privacy'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AppInfoPage(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             ListTile(
-              contentPadding: EdgeInsets.zero,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
               leading: Icon(
                 Icons.delete_forever_outlined,
                 color: context.colors.negative,
@@ -254,6 +304,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 'Clear all data',
                 style: TextStyle(color: context.colors.negative, fontSize: 15),
               ),
+              subtitle: const Text('Erases everything on this device'),
               onTap: () => confirmClearAllData(context, store),
             ),
           ],
@@ -303,7 +354,7 @@ class _Breakdown extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
       decoration: BoxDecoration(
-        color: context.colors.section,
+        color: context.colors.row,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -384,7 +435,8 @@ class _PrivacyNote extends StatelessWidget {
               'is cleared. The only thing the app reports is an anonymous '
               'visit count (whether this is a new or returning visit), so we '
               'know how many people use it. No amounts, names or other '
-              'details are ever sent.',
+              'details are ever sent. Feedback you choose to send goes to a '
+              'Google Form, and only what you type is shared.',
               style: TextStyle(fontSize: 12, height: 1.45, color: c.muted),
             ),
           ),
@@ -394,51 +446,61 @@ class _PrivacyNote extends StatelessWidget {
   }
 }
 
-/// Section title in Settings.
-class _Heading extends StatelessWidget {
-  const _Heading(this.text);
-  final String text;
+/// A titled card grouping related settings.
+class _Group extends StatelessWidget {
+  const _Group({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    required this.children,
+  });
 
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-  );
-}
-
-/// Shown when the recommended budget is counted in totals.
-class _DuplicateWarning extends StatelessWidget {
-  const _DuplicateWarning();
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    final amber = context.colors.leftAmber;
-    return Container(
-      margin: const EdgeInsets.only(top: 4, left: 16),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: amber.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: amber.withValues(alpha: 0.4)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.warning_amber_rounded, size: 18, color: amber),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              'Heads up: expenses you already added yourself (like rent or '
-              'groceries) may now be counted twice, once in your folders and '
-              'once in the recommended budget.',
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.4,
-                color: context.colors.text,
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Material(
+        color: c.section,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(icon, color: c.expenseBlue),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: c.text,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
+              if (subtitle != null) ...[
+                const SizedBox(height: 4),
+                Text(subtitle!, style: TextStyle(color: c.textSecondary)),
+              ],
+              const SizedBox(height: 12),
+              ...children,
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -494,23 +556,48 @@ class AppInfoPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Thank you for trying this app.',
+                  'Welcome to ExpencyView',
                   style: TextStyle(
                     fontSize: 18,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     color: context.colors.text,
                   ),
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'This was made one morning with a massive help from AI as I '
-                  'am still learning how to program well.',
+                  'A passion project that started by fixing a problem I had '
+                  'in my own life, and one shared by my family & friends.',
                   style: body,
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Thank you to all that has supported me and I hope this app '
-                  'has improved the way you budget.',
+                  'For complete transparency: this app is designed by me, and '
+                  'AI did most of the technical work. I am a computer science '
+                  'student (2026), so I understand the functions and features '
+                  'of this app, though I lacked the technical ability and '
+                  'skills to bring it to life on my own.',
+                  style: body,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'For you, the user',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: context.colors.text,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'I intend to keep this app free forever and to respect your '
+                  'privacy. I will never store or sell your data; all '
+                  'information you enter is private.',
+                  style: body,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'I wish you the best, and I hope this app has helped with '
+                  'managing your money.',
                   style: body,
                 ),
                 const SizedBox(height: 20),
@@ -520,8 +607,7 @@ class AppInfoPage extends StatelessWidget {
                   'Kerziah Harris',
                   style: TextStyle(
                     fontSize: 18,
-                    fontStyle: FontStyle.italic,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w800,
                     color: context.colors.text,
                   ),
                 ),
@@ -541,6 +627,15 @@ class AppInfoPage extends StatelessWidget {
               onPressed: () => showWhatsNew(context),
               icon: const Icon(Icons.auto_awesome_outlined, size: 18),
               label: const Text("What's New?"),
+            ),
+          ),
+          Center(
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const FeedbackPage()),
+              ),
+              icon: const Icon(Icons.rate_review_outlined, size: 18),
+              label: const Text('Send feedback'),
             ),
           ),
         ],

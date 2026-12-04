@@ -62,7 +62,10 @@ void main() {
     expect(find.textContaining('Removes in 30 days'), findsOneWidget);
 
     // Savings folder shows the extra toggles.
-    await tester.tap(find.text('Add').at(2)); // Savings
+    // Savings is lower on the page: scroll to it first.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -700));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add').last); // Savings
     await tester.pumpAndSettle();
     await tester.tap(find.text('New folder'));
     await tester.pumpAndSettle();
@@ -141,8 +144,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('App Info'));
     await tester.pumpAndSettle();
-    expect(find.text('Thank you for trying this app.'), findsOneWidget);
-    expect(find.text('Version 1.3'), findsOneWidget);
+    expect(find.text('Welcome to ExpencyView'), findsOneWidget);
+    await tester.dragUntilVisible(
+      find.text('Version $appVersion'),
+      find.byType(ListView).last,
+      const Offset(0, -200),
+    );
+    expect(find.text('Version $appVersion'), findsOneWidget);
     // The privacy disclaimer lives on App Info.
     expect(
       find.textContaining('Nothing you enter is shared or sold'),
@@ -270,7 +278,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Budget'));
     await tester.pumpAndSettle();
-    expect(find.text('Recommended budget'), findsOneWidget);
+    expect(find.text('Estimated Budget'), findsOneWidget);
     expect(find.text('Toiletries'), findsOneWidget);
     expect(find.text('Needs'), findsOneWidget);
 
@@ -288,24 +296,23 @@ void main() {
     store.setRecommendedOnHome(true);
     await tester.tap(find.byTooltip('Home'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Recommended budget ·'), findsOneWidget);
+    expect(find.textContaining('Estimated Budget ·'), findsOneWidget);
     expect(find.text('Guide'), findsOneWidget);
     expect(store.expenseTotal, 0);
 
-    // Counting it shows the warning in Settings and adds it to totals.
+    // Counting it in Settings adds it to totals.
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     // The recommended folder's switch is the last of the two.
     await tester.dragUntilVisible(
-      find.text('Appearance'),
+      find.text('Show Estimated Budget as a folder'),
       find.byType(ListView).last,
       const Offset(0, -200),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Count it in my totals').last);
     await tester.pumpAndSettle();
-    // One warning per counted budget folder (current is counted by default).
-    expect(find.textContaining('counted twice'), findsNWidgets(2));
+    expect(store.recommendedCounts && store.currentCounts, isTrue);
     expect(store.expenseTotal, closeTo(4000, 0.01));
   });
 
@@ -320,7 +327,7 @@ void main() {
       ..setShowRecommended(true)
       ..setRecommendedOnHome(true);
     await tester.pumpWidget(ExpenseApp(store: store));
-    await tester.tap(find.textContaining('Recommended budget ·'));
+    await tester.tap(find.textContaining('Estimated Budget ·'));
     await tester.pumpAndSettle();
     expect(find.byType(Switch), findsNothing); // guide only: no switches
 

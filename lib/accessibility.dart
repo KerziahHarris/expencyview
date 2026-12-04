@@ -21,6 +21,8 @@ class AccessibilityPage extends StatelessWidget {
             TextSizeControl(store: store),
             const SizedBox(height: 20),
             AppearanceSwitch(store: store),
+            const SizedBox(height: 20),
+            HighContrastSwitch(store: store),
           ],
         ),
       ),
@@ -42,7 +44,7 @@ class TextSizeControl extends StatefulWidget {
 class _TextSizeControlState extends State<TextSizeControl> {
   late double _value = widget.store.textScale;
 
-  static const _steps = 15; // 0.85 → 1.6 in 0.05 steps
+  static const _steps = 23; // 0.85 → 2.0 in 0.05 steps
 
   String get _label {
     final pct = (_value * 100).round();
@@ -209,6 +211,39 @@ class AppearanceSwitch extends StatelessWidget {
           ),
           value: store.darkMode,
           onChanged: store.setDarkMode,
+        ),
+      ),
+    );
+  }
+}
+
+/// Stronger-contrast colors (off by default; the standard colors are softer
+/// on the eyes).
+class HighContrastSwitch extends StatelessWidget {
+  const HighContrastSwitch({super.key, required this.store});
+
+  final ExpenseStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Material(
+      color: c.section,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: SwitchListTile(
+          key: const Key('high-contrast'),
+          contentPadding: EdgeInsets.zero,
+          secondary: Icon(Icons.contrast, color: c.expenseBlue),
+          title: const Text('High contrast'),
+          subtitle: Text(
+            store.highContrast
+                ? 'On: stronger colors, easier to tell apart'
+                : 'Off: standard, softer colors',
+          ),
+          value: store.highContrast,
+          onChanged: store.setHighContrast,
         ),
       ),
     );

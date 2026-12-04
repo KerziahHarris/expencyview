@@ -30,7 +30,7 @@
     screen, and it is up to the app to keep its own content out of the way,
     which is what `SafeArea` is for.
   -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
   <!--
     iPhone Safari zooms the page in when a text box with small text is
     selected, which breaks the layout. Flutter replaces this viewport tag at
@@ -61,8 +61,10 @@
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#212226">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#F3F4F6">
+  <!-- "default": iOS keeps the page below the status bar (the settings
+       gear was hidden under the clock / battery with "black-translucent"). -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ExpencyView">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
@@ -72,7 +74,7 @@
   <title>ExpencyView</title>
   <link rel="manifest" href="manifest.json">
 </head>
-<body style="background:#212226">
+<body style="background:#F3F4F6">
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
@@ -104,7 +106,6 @@
         if (!hasData && !last) event = 'new-user';
         else if (last !== today) event = 'returning-user';
         else return; // already counted today
-        localStorage.setItem('ev_counted', today);
         var url = COUNTER + '?e=true&p=' + event + '&t=' + event +
           '&r=&s=&q=&rnd=' + Math.random().toString(36).slice(2);
         fetch(url, {
@@ -112,7 +113,11 @@
           credentials: 'omit',
           referrerPolicy: 'no-referrer',
           keepalive: true,
-        });
+        }).then(function () {
+          // Only mark today as counted once it actually went through, so a
+          // blocked or offline attempt is tried again next time.
+          localStorage.setItem('ev_counted', today);
+        }).catch(function () {});
       } catch (e) {
         // Private browsing or blocked storage: just don't count.
       }

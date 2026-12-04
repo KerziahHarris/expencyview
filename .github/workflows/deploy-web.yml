@@ -31,8 +31,9 @@ jobs:
       - run: flutter test
 
       # The site lives at https://<user>.github.io/<repo>/, so the app's base
-      # path must be the repository name.
-      - run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+      # path must be the repository name. --wasm: browsers that support
+      # WebAssembly get the faster build; the rest fall back to JavaScript.
+      - run: flutter build web --release --wasm --base-href "/${{ github.event.repository.name }}/"
 
       - uses: actions/upload-pages-artifact@v3
         with:

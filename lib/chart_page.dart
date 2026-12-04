@@ -42,7 +42,7 @@ class ChartPage extends StatelessWidget {
     if (store.recommendedContribution > 0) {
       slices.add(
         _Slice(
-          'Recommended budget',
+          'Estimated Budget',
           store.recommendedContribution,
           context.colors.expenseBlue,
         ),
@@ -123,11 +123,15 @@ class ChartPage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Text(
-                    '${money(s.value)}  ·  ${(s.value / total * 100).toStringAsFixed(0)}%',
-                    style: TextStyle(
-                      color: context.colors.textSecondary,
-                      fontSize: 16,
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      textAlign: TextAlign.right,
+                      '${money(s.value)}  ·  ${(s.value / total * 100).toStringAsFixed(0)}%',
+                      style: TextStyle(
+                        color: context.colors.textSecondary,
+                        fontSize: 16,
+                      ),
                     ),
                   ),
                 ],
@@ -181,5 +185,12 @@ class _PiePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PiePainter old) => true;
+  bool shouldRepaint(_PiePainter old) =>
+      old.total != total ||
+      old.slices.length != slices.length ||
+      [
+        for (var i = 0; i < slices.length; i++)
+          old.slices[i].value != slices[i].value ||
+              old.slices[i].color != slices[i].color,
+      ].any((changed) => changed);
 }

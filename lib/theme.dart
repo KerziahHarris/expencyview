@@ -1,8 +1,10 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
-/// Whole-app zoom: everything is drawn at 75% of its designed size so the
-/// app fits small phone screens (see `UiScale` in main.dart).
-const double kUiScale = 0.75;
+/// Whole-app zoom: everything is drawn at 90% of its designed size. Compact
+/// on small phones while keeping tap targets ~44px and body text ~16px (see `UiScale` in main.dart).
+const double kUiScale = 0.9;
 
 /// The app's color palette. There is one for dark mode (the original mockup
 /// colors) and one for light mode; widgets read the active one with
@@ -59,6 +61,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color text;
   final Color textSecondary;
 
+  /// The original colors (default).
   static const dark = AppColors(
     background: Color(0xFF212226),
     section: Color(0xFF2A2B30),
@@ -78,7 +81,6 @@ class AppColors extends ThemeExtension<AppColors> {
     textSecondary: Color(0xB3FFFFFF),
   );
 
-  /// Same layout, light surfaces; accents are darker so they stay readable.
   static const light = AppColors(
     background: Color(0xFFF3F4F6),
     section: Color(0xFFFFFFFF),
@@ -98,6 +100,46 @@ class AppColors extends ThemeExtension<AppColors> {
     textSecondary: Color(0xFF4B5563),
   );
 
+  // High contrast (Accessibility setting): every text color is at least
+  // 4.5:1 against the backgrounds it sits on (WCAG 2.2 SC 1.4.3).
+  static const darkHigh = AppColors(
+    background: Color(0xFF1E2023),
+    section: Color(0xFF272A2E),
+    card: Color(0xFF33373C),
+    cardBorder: Color(0xFF3F444A),
+    pill: Color(0xFF33373C),
+    row: Color(0xFF33373C),
+    expenseBlue: Color(0xFF7DD3FC),
+    savingsGreen: Color(0xFF5EEAD4),
+    subscriptionPurple: Color(0xFFC4B5FD),
+    leftAmber: Color(0xFFFFD180),
+    negative: Color(0xFFFF9C94),
+    muted: Color(0xFFA3A8AE),
+    homeButton: Color(0xFFA6A6A6),
+    onHomeButton: Color(0xFF000000),
+    text: Color(0xFFFFFFFF),
+    textSecondary: Color(0xD9FFFFFF),
+  );
+
+  static const lightHigh = AppColors(
+    background: Color(0xFFEEF4F2),
+    section: Color(0xFFFBFDFC),
+    card: Color(0xFFFFFFFF),
+    cardBorder: Color(0xFFD3DEDA),
+    pill: Color(0xFFFBFDFC),
+    row: Color(0xFFE4ECE9),
+    expenseBlue: Color(0xFF0369A1),
+    savingsGreen: Color(0xFF0D5C56),
+    subscriptionPurple: Color(0xFF6D28D9),
+    leftAmber: Color(0xFF9A4A06),
+    negative: Color(0xFFB42318),
+    muted: Color(0xFF4B5563),
+    homeButton: Color(0xFF0D5C56),
+    onHomeButton: Color(0xFFFFFFFF),
+    text: Color(0xFF111827),
+    textSecondary: Color(0xFF374151),
+  );
+
   static AppColors of(BuildContext context) =>
       Theme.of(context).extension<AppColors>()!;
 
@@ -113,8 +155,11 @@ extension AppColorsContext on BuildContext {
   AppColors get colors => AppColors.of(this);
 }
 
-ThemeData buildTheme(Brightness brightness) {
-  final c = brightness == Brightness.dark ? AppColors.dark : AppColors.light;
+ThemeData buildTheme(Brightness brightness, {bool highContrast = false}) {
+  final dark = brightness == Brightness.dark;
+  final c = highContrast
+      ? (dark ? AppColors.darkHigh : AppColors.lightHigh)
+      : (dark ? AppColors.dark : AppColors.light);
   final scheme = ColorScheme.fromSeed(
     seedColor: c.expenseBlue,
     brightness: brightness,
@@ -127,6 +172,14 @@ ThemeData buildTheme(Brightness brightness) {
       foregroundColor: c.text,
       elevation: 0,
       scrolledUnderElevation: 0,
+    ),
+    // iOS-style pages everywhere: swipe from the left edge to go back
+    // (e.g. Settings → home).
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        for (final p in TargetPlatform.values)
+          p: const CupertinoPageTransitionsBuilder(),
+      },
     ),
     extensions: [c],
   );

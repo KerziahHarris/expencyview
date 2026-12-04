@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -7,7 +8,7 @@ import 'budget.dart';
 import 'models.dart';
 
 /// Current app version, shown on App Info.
-const appVersion = '1.3';
+const appVersion = '1.4';
 
 /// What kind of release [appVersion] is, shown next to it on App Info
 /// (e.g. 'Hotfix'); empty for a regular release.
@@ -15,7 +16,7 @@ const appReleaseNote = '';
 
 /// The release whose "what's new" pop-up existing users get once. Hotfixes
 /// don't change it, so they don't bring the pop-up back.
-const noticeVersion = '1.3';
+const noticeVersion = '1.4';
 
 /// App state + persistence. Widgets listen to it with ListenableBuilder.
 class ExpenseStore extends ChangeNotifier {
@@ -83,7 +84,7 @@ class ExpenseStore extends ChangeNotifier {
   double textScale = defaultTextScale;
   static const defaultTextScale = 1.1;
   static const minTextScale = 0.85;
-  static const maxTextScale = 1.6;
+  static const maxTextScale = 2.0;
 
   /// Settings toggle: show "Remaining Income" (income - expenses) on home.
   bool showWhatsLeft = true;
@@ -94,6 +95,19 @@ class ExpenseStore extends ChangeNotifier {
 
   /// Settings toggle: dark (default, the original look) or light mode.
   bool darkMode = false;
+
+  /// True once the guided budget tour was finished (saves from before this
+  /// flag count it done if they have budget folders).
+  bool tourDone = false;
+
+  /// Learn tab: where the user is on the path, and which lessons they've
+  /// opened (as "step-lesson", e.g. "0-2").
+  int learnStep = 0;
+  int learnLesson = 0;
+  final Set<String> learnSeen = {};
+
+  /// Accessibility toggle (off by default): stronger-contrast colors.
+  bool highContrast = false;
 
   /// False until a first-time user has seen (or dismissed) the welcome
   /// pop-up. Existing saves count as seen.
@@ -115,6 +129,7 @@ class ExpenseStore extends ChangeNotifier {
     if (raw != null) {
       try {
         store._fromJson(jsonDecode(raw) as Map<String, dynamic>);
+        store.appearance.value = store._look;
         store.purgeExpired();
       } catch (_) {
         // Corrupt data: start fresh rather than crash.
@@ -125,7 +140,14 @@ class ExpenseStore extends ChangeNotifier {
 
   /// Loads saved data into this store (tests only).
   @visibleForTesting
-  void loadForTest(Map<String, dynamic> json) => _fromJson(json);
+  void loadForTest(Map<String, dynamic> json) {
+    _fromJson(json);
+    appearance.value = _look;
+  }
+
+  /// The saved form of this store (tests only).
+  @visibleForTesting
+  Map<String, dynamic> toJsonForTest() => _toJson();
 
   /// In-memory store for tests.
   @visibleForTesting
@@ -134,8 +156,19 @@ class ExpenseStore extends ChangeNotifier {
   // ---------- Math (see "Expense math") ----------
 
   /// Recommended budget lines for the current income and household.
-  List<BudgetLine> get recommendedLines =>
-      hasIncome ? recommendedBudget(income!, householdSize) : const [];
+  List<BudgetLine> get recommendedLines {
+    if (!hasIncome) return const [];
+    // Cached: many widgets ask for this on every redraw.
+    final key = (income!, householdSize);
+    if (_linesKey != key) {
+      _linesKey = key;
+      _lines = recommendedBudget(income!, householdSize);
+    }
+    return _lines;
+  }
+
+  (double, int)? _linesKey;
+  List<BudgetLine> _lines = const [];
 
   /// True when the recommended folder is on home and set to count.
   bool get recommendedIsCounted =>
@@ -443,15 +476,35 @@ class ExpenseStore extends ChangeNotifier {
   /// Erases everything on this device and starts over like a new user
   /// (the welcome pop-up shows again).
   Future<void> clearAllData() async {
+    _saveTimer?.cancel();
     _fromJson(const {});
     seenWelcome = false;
     seenVersion = noticeVersion;
+    appearance.value = _look;
     notifyListeners();
     await _prefs?.remove(_key);
   }
 
   void setDarkMode(bool v) {
     darkMode = v;
+    _changed();
+  }
+
+  void markTourDone() {
+    tourDone = true;
+    _changed();
+  }
+
+  /// Moves to a Learn lesson and marks it as opened.
+  void setLearnPlace(int step, int lesson) {
+    learnStep = step;
+    learnLesson = lesson;
+    learnSeen.add('$step-$lesson');
+    _changed();
+  }
+
+  void setHighContrast(bool v) {
+    highContrast = v;
     _changed();
   }
 
@@ -484,8 +537,32 @@ class ExpenseStore extends ChangeNotifier {
 
   // ---------- Persistence ----------
 
+  /// Dark mode + text size only. The app's theme listens to this instead of
+  /// the whole store, so ordinary edits don't rebuild the theme.
+  final appearance = ValueNotifier<(bool, double, bool)>((
+    false,
+    defaultTextScale,
+    false,
+  ));
+
+  (bool, double, bool) get _look => (darkMode, textScale, highContrast);
+
+  Timer? _saveTimer;
+
   void _changed() {
+    appearance.value = _look;
     notifyListeners();
+    // Saving is batched: many quick edits become one write.
+    if (_prefs == null) return;
+    _saveTimer?.cancel();
+    _saveTimer = Timer(const Duration(milliseconds: 400), saveNow);
+  }
+
+  /// Writes any pending changes right away (also called when the app is
+  /// hidden or closed, so nothing is lost).
+  void saveNow() {
+    _saveTimer?.cancel();
+    _saveTimer = null;
     _prefs?.setString(_key, jsonEncode(_toJson()));
   }
 
@@ -495,6 +572,11 @@ class ExpenseStore extends ChangeNotifier {
     'showWhatsLeft': showWhatsLeft,
     'showCycleCosts': showCycleCosts,
     'darkMode': darkMode,
+    'highContrast': highContrast,
+    'tourDone': tourDone,
+    'learnStep': learnStep,
+    'learnLesson': learnLesson,
+    'learnSeen': learnSeen.toList(),
     'seenWelcome': seenWelcome,
     'seenVersion': seenVersion,
     'showSections': {for (final e in _showSection.entries) e.key.name: e.value},
@@ -531,6 +613,7 @@ class ExpenseStore extends ChangeNotifier {
     showWhatsLeft = j['showWhatsLeft'] as bool? ?? true;
     showCycleCosts = j['showCycleCosts'] as bool? ?? false;
     darkMode = j['darkMode'] as bool? ?? false;
+    highContrast = j['highContrast'] as bool? ?? false;
     seenWelcome = j['seenWelcome'] as bool? ?? true;
     seenVersion = j['seenVersion'] as String?;
     final sections = j['showSections'] as Map? ?? const {};
@@ -556,6 +639,14 @@ class ExpenseStore extends ChangeNotifier {
         ),
       );
     _migrateLegacyBudget(j['actualSpending'] as Map?);
+    tourDone =
+        j['tourDone'] as bool? ??
+        folders.any((f) => f.type == FolderType.budget);
+    learnStep = (j['learnStep'] as num?)?.toInt() ?? 0;
+    learnLesson = (j['learnLesson'] as num?)?.toInt() ?? 0;
+    learnSeen
+      ..clear()
+      ..addAll((j['learnSeen'] as List? ?? const []).cast<String>());
     _normalizeSubscriptions();
   }
 

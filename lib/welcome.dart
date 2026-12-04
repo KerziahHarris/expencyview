@@ -150,26 +150,37 @@ Future<void> confirmClearAllData(
   await store.clearAllData();
 }
 
-/// One-time pop-up for existing users after an update: try the tour, start
-/// fresh like a new user, or skip.
-Future<void> showUpdateNotice(BuildContext context, ExpenseStore store) async {
+/// One-time pop-up for existing users after an update: take a tour, start
+/// fresh like a new user, or skip. People who already did the budget tour
+/// are offered the shorter Learn tour instead; [onLearnTour] runs it.
+Future<void> showUpdateNotice(
+  BuildContext context,
+  ExpenseStore store, {
+  Future<void> Function()? onLearnTour,
+}) async {
+  final didTour = store.tourDone;
   final choice = await showDialog<String>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const _UpdateDialog(),
+    builder: (_) => _UpdateDialog(didTour: didTour),
   );
   store.markUpdateSeen();
   if (!context.mounted) return;
   switch (choice) {
     case 'tour':
       await startTour(context, store);
+    case 'learn':
+      await onLearnTour?.call();
     case 'fresh':
       await confirmClearAllData(context, store);
   }
 }
 
 class _UpdateDialog extends StatelessWidget {
-  const _UpdateDialog();
+  const _UpdateDialog({required this.didTour});
+
+  /// Already did the budget tour: offer the Learn tour, not that one again.
+  final bool didTour;
 
   @override
   Widget build(BuildContext context) {
@@ -226,30 +237,38 @@ class _UpdateDialog extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               point(
-                Icons.map_outlined,
-                'A guided tour that builds your budget step by step',
+                Icons.lightbulb_outline_rounded,
+                'Learn: short money lessons you can try with your numbers',
               ),
               point(
-                Icons.folder_outlined,
-                'Your budget is saved as folders you can edit item by item',
+                Icons.calculate_outlined,
+                'Calculator: see how savings grow and what loans really cost',
               ),
+              point(Icons.swipe, 'Swipe left or right to move between pages'),
               point(
-                Icons.savings_outlined,
-                'See how much your savings will be in a year',
-              ),
-              point(
-                Icons.format_size,
-                'Bigger text, and a text size setting in Accessibility',
+                Icons.contrast,
+                'Easier to read: larger buttons, bigger text and a High '
+                'contrast option',
               ),
               const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: () => Navigator.pop(context, 'tour'),
-                icon: const Icon(Icons.play_arrow_rounded),
-                label: const Text('Try the new guided tour'),
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+              if (didTour)
+                FilledButton.icon(
+                  onPressed: () => Navigator.pop(context, 'learn'),
+                  icon: const Icon(Icons.lightbulb_outline_rounded),
+                  label: const Text('Take the Learn tour'),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                )
+              else
+                FilledButton.icon(
+                  onPressed: () => Navigator.pop(context, 'tour'),
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: const Text('Try the new guided tour'),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
                 ),
-              ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: () => Navigator.pop(context, 'fresh'),
@@ -348,41 +367,41 @@ Future<void> showWhatsNew(BuildContext context) => showDialog<void>(
                 child: Column(
                   children: [
                     item(
-                      Icons.map_outlined,
-                      'Guided tour',
-                      'Build your budget step by step: income, home, '
-                          'everyday needs, getting around, wants and '
-                          'savings. Skip anything that doesn\'t apply.',
+                      Icons.lightbulb_outline_rounded,
+                      'Learn',
+                      'A guided path in 3 steps: short lessons on credit '
+                          'cards, car loans, savings and rising prices. Try '
+                          'each one with your own numbers.',
                     ),
                     item(
-                      Icons.folder_outlined,
-                      'Budget folders',
-                      'Each part of your budget is its own folder. Tap any '
-                          'item to change just that one.',
+                      Icons.calculate_outlined,
+                      'Calculator',
+                      'See what a loan really costs, how savings grow over '
+                          'time, and look up money words.',
                     ),
                     item(
-                      Icons.savings_outlined,
-                      'Savings in a year',
-                      'Add what you\'ve saved so far and see how much '
-                          'you\'ll have a year from now.',
+                      Icons.desktop_windows_outlined,
+                      'Made for bigger screens',
+                      'On a laptop or desktop, your chart, a quick summary '
+                          'and your Learn progress sit beside the home page.',
                     ),
                     item(
-                      Icons.compare_arrows,
-                      'Compare with a guide',
-                      'See your budget next to a recommended one, '
-                          'category by category.',
+                      Icons.swipe,
+                      'Swipe between pages',
+                      'Swipe left or right to change pages. Swipe from the '
+                          'left edge to leave Settings.',
                     ),
                     item(
-                      Icons.event_repeat,
-                      'Daily, weekly or yearly costs',
-                      'Set how often an expense happens. It\'s turned into '
-                          'a monthly amount for you.',
+                      Icons.contrast,
+                      'Easier to read',
+                      'Larger buttons, text that can grow up to 200%, and '
+                          'a High contrast option (Settings → Accessibility).',
                     ),
                     item(
-                      Icons.format_size,
-                      'Text size',
-                      'Make text bigger or smaller in Settings → '
-                          'Accessibility.',
+                      Icons.rate_review_outlined,
+                      'Send feedback',
+                      'Tell us what to improve, right inside the app '
+                          '(Settings → Send feedback).',
                     ),
                   ],
                 ),
