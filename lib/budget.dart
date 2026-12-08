@@ -7,14 +7,24 @@
 /// everything is then rescaled so the lines always add up to the income.
 library;
 
-enum BudgetGroup {
-  needs('Needs', 'Bills and necessities'),
-  wants('Wants', 'Nice to have, easy to trim'),
-  savings('Savings & debt', 'Paying your future self');
+import 'strings.dart';
 
-  const BudgetGroup(this.label, this.blurb);
-  final String label;
-  final String blurb;
+enum BudgetGroup {
+  needs,
+  wants,
+  savings;
+
+  String get label => switch (this) {
+    needs => L.groupNeeds,
+    wants => L.groupWants,
+    savings => L.groupSavings,
+  };
+
+  String get blurb => switch (this) {
+    needs => L.groupNeedsBlurb,
+    wants => L.groupWantsBlurb,
+    savings => L.groupSavingsBlurb,
+  };
 }
 
 class BudgetCategory {
@@ -25,6 +35,54 @@ class BudgetCategory {
     this.basePercent, {
     this.perPerson = false,
   });
+
+  /// [name] in the app language ([name] itself stays English: it builds [id]).
+  String get label => switch (name) {
+    'Housing' => L.catHousing,
+    'Utilities' => L.catUtilities,
+    'Phone' => L.catPhone,
+    'Internet' => L.catInternet,
+    'Groceries' => L.catGroceries,
+    'Transportation' => L.catTransportation,
+    'Health care' => L.catHealthCare,
+    'Toiletries' => L.catToiletries,
+    'Personal care' => L.catPersonalCare,
+    'Household supplies' => L.catHouseholdSupplies,
+    'Clothing' => L.catClothing,
+    'Dining out' => L.catDiningOut,
+    'Entertainment' => L.catEntertainment,
+    'Gifts & donations' => L.catGiftsDonations,
+    'Miscellaneous' => L.catMiscellaneous,
+    'Emergency fund' => L.catEmergencyFund,
+    'Savings' => L.catSavings,
+    'Retirement' => L.catRetirement,
+    'Extra debt payments' => L.catExtraDebtPayments,
+    _ => name,
+  };
+
+  /// [examples] in the app language.
+  String get examplesLabel => switch (name) {
+    'Housing' => L.catHousingEx,
+    'Utilities' => L.catUtilitiesEx,
+    'Phone' => L.catPhoneEx,
+    'Internet' => L.catInternetEx,
+    'Groceries' => L.catGroceriesEx,
+    'Transportation' => L.catTransportationEx,
+    'Health care' => L.catHealthCareEx,
+    'Toiletries' => L.catToiletriesEx,
+    'Personal care' => L.catPersonalCareEx,
+    'Household supplies' => L.catHouseholdSuppliesEx,
+    'Clothing' => L.catClothingEx,
+    'Dining out' => L.catDiningOutEx,
+    'Entertainment' => L.catEntertainmentEx,
+    'Gifts & donations' => L.catGiftsDonationsEx,
+    'Miscellaneous' => L.catMiscellaneousEx,
+    'Emergency fund' => L.catEmergencyFundEx,
+    'Savings' => L.catSavingsEx,
+    'Retirement' => L.catRetirementEx,
+    'Extra debt payments' => L.catExtraDebtPaymentsEx,
+    _ => examples,
+  };
 
   final BudgetGroup group;
   final String name;

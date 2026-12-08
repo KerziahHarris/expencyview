@@ -3,9 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 import 'accessibility.dart';
 import 'budget_page.dart';
+import 'business.dart';
+import 'home_page.dart' show SummaryCard;
 import 'models.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'strings.dart';
+
+part 'tour_business.dart';
+part 'tour_business_items.dart';
 
 // ---------------------------------------------------------------------------
 // What the tour asks about
@@ -20,6 +26,96 @@ class TourItem {
     this.category, {
     this.yearly = false,
   });
+
+  /// [name] in the app language.
+  String get label => switch (key) {
+    'housing.rent.rent' => L.tourHousingRentRent,
+    'housing.rent.insurance' => L.tourHousingRentInsurance,
+    'housing.own.mortgage' => L.tourHousingOwnMortgage,
+    'housing.own.tax' => L.tourHousingOwnTax,
+    'housing.own.insurance' => L.tourHousingOwnInsurance,
+    'housing.own.hoa' => L.tourHousingOwnHoa,
+    'housing.own.maintenance' => L.tourHousingOwnMaintenance,
+    'housing.util.electricity' => L.tourHousingUtilElectricity,
+    'housing.util.gas' => L.tourHousingUtilGas,
+    'housing.util.water' => L.tourHousingUtilWater,
+    'housing.util.trash' => L.tourHousingUtilTrash,
+    'needs.groceries' => L.tourNeedsGroceries,
+    'needs.phone' => L.tourNeedsPhone,
+    'needs.internet' => L.tourNeedsInternet,
+    'needs.toiletries' => L.tourNeedsToiletries,
+    'needs.personal' => L.tourNeedsPersonal,
+    'needs.household' => L.tourNeedsHousehold,
+    'needs.clothing' => L.tourNeedsClothing,
+    'needs.health' => L.tourNeedsHealth,
+    'needs.medical' => L.tourNeedsMedical,
+    'needs.childcare' => L.tourNeedsChildcare,
+    'transport.car.payment' => L.tourTransportCarPayment,
+    'transport.car.insurance' => L.tourTransportCarInsurance,
+    'transport.car.gas' => L.tourTransportCarGas,
+    'transport.car.tolls' => L.tourTransportCarTolls,
+    'transport.car.maintenance' => L.tourTransportCarMaintenance,
+    'transport.car.parking' => L.tourTransportCarParking,
+    'transport.car.registration' => L.tourTransportCarRegistration,
+    'transport.commute.transit' => L.tourTransportCommuteTransit,
+    'transport.commute.rideshare' => L.tourTransportCommuteRideshare,
+    'transport.commute.bike' => L.tourTransportCommuteBike,
+    'wants.dining' => L.tourWantsDining,
+    'wants.hobbies' => L.tourWantsHobbies,
+    'wants.gifts' => L.tourWantsGifts,
+    'wants.travel' => L.tourWantsTravel,
+    'debt.student' => L.tourDebtStudent,
+    'debt.extra' => L.tourDebtExtra,
+    'savings.emergency' => L.tourSavingsEmergency,
+    'savings.general' => L.tourSavingsGeneral,
+    'savings.retirement' => L.tourSavingsRetirement,
+    _ => name,
+  };
+
+  /// [info] in the app language.
+  String get infoLabel => switch (key) {
+    'housing.rent.rent' => L.tourHousingRentRentInfo,
+    'housing.rent.insurance' => L.tourHousingRentInsuranceInfo,
+    'housing.own.mortgage' => L.tourHousingOwnMortgageInfo,
+    'housing.own.tax' => L.tourHousingOwnTaxInfo,
+    'housing.own.insurance' => L.tourHousingOwnInsuranceInfo,
+    'housing.own.hoa' => L.tourHousingOwnHoaInfo,
+    'housing.own.maintenance' => L.tourHousingOwnMaintenanceInfo,
+    'housing.util.electricity' => L.tourHousingUtilElectricityInfo,
+    'housing.util.gas' => L.tourHousingUtilGasInfo,
+    'housing.util.water' => L.tourHousingUtilWaterInfo,
+    'housing.util.trash' => L.tourHousingUtilTrashInfo,
+    'needs.groceries' => L.tourNeedsGroceriesInfo,
+    'needs.phone' => L.tourNeedsPhoneInfo,
+    'needs.internet' => L.tourNeedsInternetInfo,
+    'needs.toiletries' => L.tourNeedsToiletriesInfo,
+    'needs.personal' => L.tourNeedsPersonalInfo,
+    'needs.household' => L.tourNeedsHouseholdInfo,
+    'needs.clothing' => L.tourNeedsClothingInfo,
+    'needs.health' => L.tourNeedsHealthInfo,
+    'needs.medical' => L.tourNeedsMedicalInfo,
+    'needs.childcare' => L.tourNeedsChildcareInfo,
+    'transport.car.payment' => L.tourTransportCarPaymentInfo,
+    'transport.car.insurance' => L.tourTransportCarInsuranceInfo,
+    'transport.car.gas' => L.tourTransportCarGasInfo,
+    'transport.car.tolls' => L.tourTransportCarTollsInfo,
+    'transport.car.maintenance' => L.tourTransportCarMaintenanceInfo,
+    'transport.car.parking' => L.tourTransportCarParkingInfo,
+    'transport.car.registration' => L.tourTransportCarRegistrationInfo,
+    'transport.commute.transit' => L.tourTransportCommuteTransitInfo,
+    'transport.commute.rideshare' => L.tourTransportCommuteRideshareInfo,
+    'transport.commute.bike' => L.tourTransportCommuteBikeInfo,
+    'wants.dining' => L.tourWantsDiningInfo,
+    'wants.hobbies' => L.tourWantsHobbiesInfo,
+    'wants.gifts' => L.tourWantsGiftsInfo,
+    'wants.travel' => L.tourWantsTravelInfo,
+    'debt.student' => L.tourDebtStudentInfo,
+    'debt.extra' => L.tourDebtExtraInfo,
+    'savings.emergency' => L.tourSavingsEmergencyInfo,
+    'savings.general' => L.tourSavingsGeneralInfo,
+    'savings.retirement' => L.tourSavingsRetirementInfo,
+    _ => info,
+  };
 
   /// Stable id saved on the item (EntryFile.tourItem), e.g. "housing.rent".
   final String key;
@@ -309,37 +405,44 @@ const _savingItems = [
 // ---------------------------------------------------------------------------
 
 /// Opens the guided budget tour full screen.
-Future<void> startTour(BuildContext context, ExpenseStore store) =>
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) => TourPage(store: store),
-      ),
-    );
+/// What a tour returns when "Back to the 3 choices" was tapped.
+const tourChangeChoice = 'change';
+
+/// Opens the budget tour. From the welcome screen ([fromWelcome]) its first
+/// step offers "Back to the 3 choices"; the result is [tourChangeChoice]
+/// then.
+Future<String?> startTour(
+  BuildContext context,
+  ExpenseStore store, {
+  bool fromWelcome = false,
+}) => Navigator.of(context).push<String>(
+  MaterialPageRoute<String>(
+    fullscreenDialog: true,
+    builder: (_) => TourPage(store: store, fromWelcome: fromWelcome),
+  ),
+);
 
 /// "Edit Budget": explains that single items can be edited directly, and
 /// asks before running the whole tour again.
 Future<void> confirmEditBudget(BuildContext context, ExpenseStore store) async {
   final hasBudget = store.foldersOf(FolderType.budget).isNotEmpty;
-  if (!hasBudget) return startTour(context, store);
+  if (!hasBudget) {
+    await startTour(context, store);
+    return;
+  }
   final go = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Edit your budget?'),
-      content: const Text(
-        'This walks you through each part of your budget again, with your '
-        'current amounts already filled in.\n\n'
-        'Just need to change one or two things? Close this and tap any item '
-        'in your Budget folders to edit it on its own.',
-      ),
+      title: Text(L.editBudgetQ),
+      content: Text(L.editBudgetBody),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Not now'),
+          child: Text(L.notNow),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('Start the tour'),
+          child: Text(L.startTour),
         ),
       ],
     ),
@@ -567,7 +670,7 @@ class _TourData {
     for (final l in lines)
       if (l.monthly case final v?)
         EntryFile(
-          name: l.item.name,
+          name: l.item.label,
           value: v,
           category: l.item.category,
           tourItem: l.item.key,
@@ -604,7 +707,7 @@ class _TourData {
 
   void saveHousing() => store.saveTourFolder(
     key: 'housing',
-    name: 'Housing',
+    name: L.folderHousing,
     type: FolderType.budget,
     items: [
       ..._fromLines(owns ? own : rent),
@@ -615,7 +718,7 @@ class _TourData {
 
   void saveNeeds() => store.saveTourFolder(
     key: 'needs',
-    name: 'Everyday needs',
+    name: L.folderNeeds,
     type: FolderType.budget,
     items: [
       ..._fromLines(needs),
@@ -625,7 +728,7 @@ class _TourData {
 
   void saveTransport() => store.saveTourFolder(
     key: 'transport',
-    name: 'Transportation',
+    name: L.folderTransport,
     type: FolderType.budget,
     items: [
       if (hasCar) ..._fromLines(car),
@@ -637,7 +740,7 @@ class _TourData {
   void saveWants() {
     store.saveTourFolder(
       key: 'wants',
-      name: 'Wants',
+      name: L.folderWants,
       type: FolderType.budget,
       items: [
         ..._fromLines(wants),
@@ -664,7 +767,7 @@ class _TourData {
   void saveSavingsAndDebt() {
     store.saveTourFolder(
       key: 'debt',
-      name: 'Debt',
+      name: L.folderDebt,
       type: FolderType.budget,
       items: [
         if (hasCards ?? false)
@@ -676,7 +779,7 @@ class _TourData {
     // Savings go to the Savings container (not Budget).
     store.saveTourFolder(
       key: 'savings',
-      name: 'Savings plan',
+      name: L.folderSavingsPlan,
       type: FolderType.savings,
       items: _fromLines(saving),
     );
@@ -688,71 +791,62 @@ class _TourData {
 // ---------------------------------------------------------------------------
 
 enum _Step {
-  comfort(
-    'Make it comfortable',
-    'Pick a text size and look that are easy for you to read.',
-    'Comfort',
-    Icons.accessibility_new,
-  ),
-  income(
-    'Your income',
-    'So we can show what\'s left after your budget.',
-    'Income',
-    Icons.account_balance_wallet_outlined,
-  ),
-  housing(
-    'Housing',
-    'Where you live and the bills that come with it.',
-    'Housing',
-    Icons.home_outlined,
-  ),
-  needs(
-    'Everyday needs',
-    'The regular things every household buys.',
-    'Needs',
-    Icons.shopping_basket_outlined,
-  ),
-  transport(
-    'Getting around',
-    'Car costs, transit and rides.',
-    'Transportation',
-    Icons.directions_car_outlined,
-  ),
-  wants(
-    'Wants',
-    'Fun and extras: nice to have, easy to trim.',
-    'Wants',
-    Icons.celebration_outlined,
-  ),
-  savings(
-    'Savings & debt',
-    'Paying your future self, and paying down debt.',
-    'Savings & debt',
-    Icons.savings_outlined,
-  ),
-  done(
-    'All set!',
-    'Here\'s your budget. You can change any item later.',
-    'Finish',
-    Icons.check_circle_outline,
-  );
+  comfort(Icons.accessibility_new),
+  income(Icons.account_balance_wallet_outlined),
+  housing(Icons.home_outlined),
+  needs(Icons.shopping_basket_outlined),
+  transport(Icons.directions_car_outlined),
+  wants(Icons.celebration_outlined),
+  savings(Icons.savings_outlined),
+  done(Icons.check_circle_outline);
 
-  const _Step(this.title, this.subtitle, this.short, this.icon);
-  final String title;
-  final String subtitle;
-
-  /// Name on the "Next: ..." button.
-  final String short;
+  const _Step(this.icon);
   final IconData icon;
 
-  /// Steps where you fill in amounts (they get the "how to" hint).
+  String get title => switch (this) {
+    comfort => L.stepComfortTitle,
+    income => L.stepIncomeTitle,
+    housing => L.stepHousingTitle,
+    needs => L.stepNeedsTitle,
+    transport => L.stepTransportTitle,
+    wants => L.stepWantsTitle,
+    savings => L.stepSavingsTitle,
+    done => L.stepDoneTitle,
+  };
+
+  String get subtitle => switch (this) {
+    comfort => L.stepComfortSubtitle,
+    income => L.stepIncomeSubtitle,
+    housing => L.stepHousingSubtitle,
+    needs => L.stepNeedsSubtitle,
+    transport => L.stepTransportSubtitle,
+    wants => L.stepWantsSubtitle,
+    savings => L.stepSavingsSubtitle,
+    done => L.stepDoneSubtitle,
+  };
+
+  /// Name on the "Next: ..." button.
+  String get short => switch (this) {
+    comfort => L.stepComfortShort,
+    income => L.stepIncomeShort,
+    housing => L.stepHousingShort,
+    needs => L.stepNeedsShort,
+    transport => L.stepTransportShort,
+    wants => L.stepWantsShort,
+    savings => L.stepSavingsShort,
+    done => L.stepDoneShort,
+  };
+
   bool get hasAmounts => this != comfort && this != income && this != done;
 }
 
 class TourPage extends StatefulWidget {
-  const TourPage({super.key, required this.store});
+  const TourPage({super.key, required this.store, this.fromWelcome = false});
 
   final ExpenseStore store;
+
+  /// Opened from the welcome screen: step 1 can go back to the choices.
+  final bool fromWelcome;
 
   @override
   State<TourPage> createState() => _TourPageState();
@@ -811,19 +905,16 @@ class _TourPageState extends State<TourPage> {
     final leave = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Leave the tour?'),
-        content: const Text(
-          'Steps you finished are already saved. You can come back anytime '
-          'with Edit Budget.',
-        ),
+        title: Text(L.leaveTourQ),
+        content: Text(L.leaveTourBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep going'),
+            child: Text(L.keepGoing),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Leave'),
+            child: Text(L.leave),
           ),
         ],
       ),
@@ -833,132 +924,34 @@ class _TourPageState extends State<TourPage> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final steps = _Step.values.length;
     final isDone = _current == _Step.done;
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _exit();
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            tooltip: 'Leave the tour',
-            icon: const Icon(Icons.close),
-            onPressed: _exit,
-          ),
-          title: const Text('Budget tour'),
-        ),
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: (_step + 1) / steps,
-                        minHeight: 6,
-                        backgroundColor: c.row,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    'Step ${_step + 1} of $steps',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: c.muted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                key: ValueKey(_current),
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                children: [
-                  _StepHeader(step: _current),
-                  if (_current.hasAmounts) const _HowTo(),
-                  const SizedBox(height: 14),
-                  ..._body(),
-                ],
-              ),
-            ),
-            // Back · Skip this step · Next
-            SafeArea(
-              top: false,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                decoration: BoxDecoration(
-                  color: c.section,
-                  border: Border(top: BorderSide(color: c.cardBorder)),
-                ),
-                // The main action is big and full width; Back / Skip sit
-                // underneath so the next move is always obvious.
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    FilledButton.icon(
-                      onPressed: _next,
-                      iconAlignment: IconAlignment.end,
-                      icon: Icon(isDone ? Icons.check : Icons.arrow_forward),
-                      label: Text(
-                        isDone
-                            ? 'Finish'
-                            : 'Next: ${_Step.values[_step + 1].short}',
-                      ),
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        textStyle: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    // Shrinks to fit with very large text on small phones.
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        if (_step > 0)
-                          Flexible(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: TextButton.icon(
-                                onPressed: _back,
-                                icon: const Icon(Icons.arrow_back, size: 18),
-                                label: const Text('Back'),
-                              ),
-                            ),
-                          )
-                        else
-                          const SizedBox.shrink(),
-                        if (!isDone)
-                          Flexible(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: TextButton(
-                                onPressed: () => _next(save: false),
-                                child: const Text('Skip this step'),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+    return _TourFrame(
+      title: L.budgetTour,
+      step: _step,
+      steps: steps,
+      header: _StepHeader(
+        icon: _current.icon,
+        title: _current.title,
+        subtitle: _current.subtitle,
       ),
+      showHowTo: _current.hasAmounts,
+      bodyKey: ValueKey(_current),
+      body: _body(),
+      nextLabel: isDone ? L.finish : L.nextStep(_Step.values[_step + 1].short),
+      isDone: isDone,
+      onNext: _next,
+      onBack: _back,
+      onSkip: () => _next(save: false),
+      // First-time users: X goes back to the 3 choices instead of leaving.
+      onExit: widget.fromWelcome
+          ? () => Navigator.of(context).pop(tourChangeChoice)
+          : _exit,
+      exitTooltip: widget.fromWelcome ? L.backToChoices : null,
+      onChangeChoice: widget.fromWelcome
+          ? () => Navigator.of(context).pop(tourChangeChoice)
+          : null,
     );
   }
 
@@ -970,9 +963,9 @@ class _TourPageState extends State<TourPage> {
         listenable: widget.store,
         builder: (context, _) => AppearanceSwitch(store: widget.store),
       ),
-      const SizedBox(height: 14),
+      SizedBox(height: 14),
       Text(
-        'You can change these later in Settings → Accessibility.',
+        L.changeInAccessibility,
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 13, color: context.colors.muted),
       ),
@@ -990,7 +983,7 @@ class _TourPageState extends State<TourPage> {
 
   List<Widget> _incomeStep() => [
     _Card(
-      title: 'How do you get paid?',
+      title: L.howPaid,
       children: [
         Wrap(
           spacing: 8,
@@ -1005,21 +998,21 @@ class _TourPageState extends State<TourPage> {
               ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16),
         TextField(
-          key: const ValueKey('tour-income'),
+          key: ValueKey('tour-income'),
           controller: _data.income,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          keyboardType: TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
           ],
           decoration: InputDecoration(
             labelText: _data.frequency.amountLabel,
             helperText: _data.frequency.isBalance
-                ? 'Money you have right now'
-                : 'After taxes',
+                ? L.moneyRightNow
+                : L.afterTaxes,
             prefixText: '\$ ',
-            border: const OutlineInputBorder(),
+            border: OutlineInputBorder(),
           ),
         ),
       ],
@@ -1028,20 +1021,20 @@ class _TourPageState extends State<TourPage> {
 
   List<Widget> _housingStep() => [
     _Card(
-      title: 'Do you rent or own your home?',
+      title: L.rentOrOwn,
       children: [
         SegmentedButton<bool>(
           showSelectedIcon: false,
-          segments: const [
+          segments: [
             ButtonSegment(
               value: false,
               icon: Icon(Icons.apartment_outlined, size: 18),
-              label: Text('I rent'),
+              label: Text(L.iRent),
             ),
             ButtonSegment(
               value: true,
               icon: Icon(Icons.house_outlined, size: 18),
-              label: Text('I own'),
+              label: Text(L.iOwn),
             ),
           ],
           selected: {_data.owns},
@@ -1050,39 +1043,39 @@ class _TourPageState extends State<TourPage> {
       ],
     ),
     _Card(
-      title: _data.owns ? 'Your home' : 'Your rental',
+      title: _data.owns ? L.yourHome : L.yourRental,
       children: [for (final l in _data.owns ? _data.own : _data.rent) _row(l)],
     ),
     _Card(
-      title: 'Utilities',
+      title: L.utilities,
       children: [for (final l in _data.utilities) _row(l)],
     ),
-    _customCard('Other housing costs', _data.housingOther, 'Other'),
+    _customCard(L.otherHousing, _data.housingOther, L.other),
   ];
 
   List<Widget> _needsStep() => [
     _Card(
-      title: 'Everyday needs',
+      title: L.folderNeeds,
       children: [for (final l in _data.needs) _row(l)],
     ),
-    _customCard('Other needs', _data.needsOther, 'Other'),
+    _customCard(L.otherNeeds, _data.needsOther, L.other),
   ];
 
   List<Widget> _transportStep() => [
     _Card(
-      title: 'How do you get around?',
+      title: L.getAround,
       children: [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          secondary: const Icon(Icons.directions_car_outlined),
-          title: const Text('I own or lease a vehicle'),
+          secondary: Icon(Icons.directions_car_outlined),
+          title: Text(L.ownVehicle),
           value: _data.hasCar,
           onChanged: (v) => setState(() => _data.hasCar = v),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          secondary: const Icon(Icons.directions_bus_outlined),
-          title: const Text('I use transit or rideshare'),
+          secondary: Icon(Icons.directions_bus_outlined),
+          title: Text(L.useTransit),
           value: _data.commutes,
           onChanged: (v) => setState(() => _data.commutes = v),
         ),
@@ -1090,41 +1083,42 @@ class _TourPageState extends State<TourPage> {
     ),
     if (_data.hasCar)
       _Card(
-        title: 'Your vehicle',
+        title: L.yourVehicle,
         children: [for (final l in _data.car) _row(l)],
       ),
     if (_data.commutes)
       _Card(
-        title: 'Commuting',
+        title: L.commuting,
         children: [for (final l in _data.commute) _row(l)],
       ),
-    _customCard('Other transportation', _data.transportOther, 'Other'),
+    _customCard(L.otherTransport, _data.transportOther, L.other),
   ];
 
   List<Widget> _wantsStep() {
     final existing = widget.store.subscriptions.files;
     return [
-      _Card(title: 'Wants', children: [for (final l in _data.wants) _row(l)]),
-      _customCard(
-        'Entertainment',
-        _data.entertainment,
-        'Add entertainment',
-        hint: 'Movies, concerts, games, outings...',
-        namePlaceholder: 'e.g. Movies',
+      _Card(
+        title: L.folderWants,
+        children: [for (final l in _data.wants) _row(l)],
       ),
       _customCard(
-        'Subscriptions',
+        L.entertainment,
+        _data.entertainment,
+        L.addEntertainment,
+        hint: L.entertainmentHint,
+        namePlaceholder: L.egMovies,
+      ),
+      _customCard(
+        L.subscriptions,
         _data.subscriptions,
-        'Add a subscription',
+        L.addSubscription,
         hint: existing.isEmpty
-            ? 'Streaming, music, apps... These go in your Subscriptions list.'
-            : 'Already in Subscriptions: '
-                  '${existing.map((f) => f.name).join(', ')}. '
-                  'Add any new ones here.',
-        namePlaceholder: 'e.g. Netflix',
+            ? L.subsHint
+            : L.alreadyInSubs(existing.map((f) => f.name).join(', ')),
+        namePlaceholder: L.egNetflix,
         withCycle: true,
       ),
-      _customCard('Other wants', _data.wantsOther, 'Other'),
+      _customCard(L.otherWants, _data.wantsOther, L.other),
     ];
   }
 
@@ -1135,14 +1129,14 @@ class _TourPageState extends State<TourPage> {
     );
     return [
       _Card(
-        title: 'Do you have credit cards?',
+        title: L.haveCreditCards,
         children: [
           SegmentedButton<bool>(
             emptySelectionAllowed: true,
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: false, label: Text('No')),
-              ButtonSegment(value: true, label: Text('Yes')),
+            segments: [
+              ButtonSegment(value: false, label: Text(L.no)),
+              ButtonSegment(value: true, label: Text(L.yes)),
             ],
             selected: {?_data.hasCards},
             onSelectionChanged: (s) => setState(() {
@@ -1156,23 +1150,23 @@ class _TourPageState extends State<TourPage> {
       ),
       if (_data.hasCards ?? false)
         _customCard(
-          'Your credit cards',
+          L.yourCreditCards,
           _data.cards,
-          'Add a card',
-          hint: 'What you pay on each card in a month.',
-          namePlaceholder: 'e.g. Visa',
+          L.addCard,
+          hint: L.cardHint,
+          namePlaceholder: L.egVisa,
         ),
       _Card(
-        title: 'Debt',
+        title: L.folderDebt,
         children: [for (final l in _data.debtLines) _row(l)],
       ),
-      _customCard('Other debt', _data.debtOther, 'Other'),
+      _customCard(L.otherDebt, _data.debtOther, L.other),
       _Card(
-        title: 'Savings',
-        subtitle: 'These go in your Savings container.',
+        title: L.savings,
+        subtitle: L.savingsGoInContainer,
         children: [
           for (final l in _data.saving) _row(l),
-          const SizedBox(height: 4),
+          SizedBox(height: 4),
           Row(
             children: [
               Icon(
@@ -1180,9 +1174,9 @@ class _TourPageState extends State<TourPage> {
                 size: 18,
                 color: context.colors.savingsGreen,
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Text(
-                'In a year: ${money(inAYear.roundToDouble())}',
+                L.inAYear(money(inAYear.roundToDouble())),
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -1207,56 +1201,49 @@ class _TourPageState extends State<TourPage> {
     final total = made.fold<double>(0, (s, f) => s + f.total);
     return [
       _Card(
-        title: 'Your Budget folders',
+        title: L.yourBudgetFolders,
         children: [
           if (made.isEmpty)
-            Text(
-              'Nothing added yet. You can run this tour again anytime with '
-              'Edit Budget.',
-              style: TextStyle(color: c.muted),
-            ),
+            Text(L.nothingAddedYet, style: TextStyle(color: c.muted)),
           for (final f in made)
-            _summaryRow(f.name, f.total, '${f.files.length} items'),
+            _summaryRow(f.name, f.total, L.itemsCount(f.files.length)),
           if (made.isNotEmpty) ...[
             Divider(color: c.cardBorder),
-            _summaryRow('Total per month', total, null, bold: true),
+            _summaryRow(L.totalPerMonth, total, null, bold: true),
           ],
         ],
       ),
       if (savingsPlan != null)
         _Card(
-          title: 'Savings plan',
+          title: L.folderSavingsPlan,
           children: [
             _summaryRow(
-              'Saving per month',
+              L.savingPerMonth,
               savingsPlan.total,
-              'In a year: ${money(store.savingsInAYear.roundToDouble())}',
+              L.inAYear(money(store.savingsInAYear.roundToDouble())),
             ),
           ],
         ),
       if (store.hasIncome)
         _Card(
-          title: 'Want a guide to compare with?',
+          title: L.wantGuide,
           children: [
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Show the Estimated Budget'),
-              subtitle: const Text(
-                'Adds a Budget tab that suggests how to split your income '
-                'and compares it with what you entered.',
-              ),
+              title: Text(L.tourShowEstimated),
+              subtitle: Text(L.tourShowEstimatedSub),
               value: store.showRecommended,
               onChanged: (v) => setState(() => store.setShowRecommended(v)),
             ),
             // With the guide on, ask who it's for (it scales groceries,
             // toiletries, clothing... by household size).
             if (store.showRecommended) ...[
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               Text(
-                'How many people live in your household (including you)?',
+                L.householdSizeQ,
                 style: TextStyle(fontSize: 14, color: context.colors.text),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               ListenableBuilder(
                 listenable: store,
                 builder: (context, _) => HouseholdStepper(store: store),
@@ -1277,7 +1264,7 @@ class _TourPageState extends State<TourPage> {
   }) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
           Expanded(
@@ -1321,7 +1308,7 @@ class _TourPageState extends State<TourPage> {
     List<_Custom> rows,
     String addLabel, {
     String? hint,
-    String namePlaceholder = 'Name',
+    String? namePlaceholder,
     bool withCycle = false,
   }) => _Card(
     title: title,
@@ -1351,11 +1338,196 @@ class _TourPageState extends State<TourPage> {
   );
 }
 
+/// The page around every tour step (budget and business): progress bar,
+/// header, how-to tips, the step's cards, and Next / Back / Skip.
+class _TourFrame extends StatelessWidget {
+  const _TourFrame({
+    required this.title,
+    required this.step,
+    required this.steps,
+    required this.header,
+    required this.showHowTo,
+    required this.bodyKey,
+    required this.body,
+    required this.nextLabel,
+    required this.isDone,
+    required this.onNext,
+    required this.onBack,
+    required this.onSkip,
+    required this.onExit,
+    this.onChangeChoice,
+    this.exitTooltip,
+  });
+
+  final String title;
+  final int step;
+  final int steps;
+  final Widget header;
+  final bool showHowTo;
+  final Key bodyKey;
+  final List<Widget> body;
+  final String nextLabel;
+  final bool isDone;
+  final VoidCallback onNext;
+  final VoidCallback onBack;
+  final VoidCallback onSkip;
+  final VoidCallback onExit;
+
+  /// Shown instead of Back on the first step when opened from welcome.
+  final VoidCallback? onChangeChoice;
+
+  /// Tooltip on the X (default "Leave tour").
+  final String? exitTooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    Widget small(Widget w) =>
+        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: w));
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) onExit();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            key: const Key('tour-exit'),
+            tooltip: exitTooltip ?? L.leaveTour,
+            icon: const Icon(Icons.close),
+            onPressed: onExit,
+          ),
+          title: Text(title),
+        ),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: (step + 1) / steps,
+                        minHeight: 6,
+                        backgroundColor: c.row,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  // Shrinks with very large text on small phones.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 120),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        L.tourStepOf(step + 1, steps),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: c.muted,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                key: bodyKey,
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                children: [
+                  header,
+                  if (showHowTo) const _HowTo(),
+                  const SizedBox(height: 14),
+                  ...body,
+                ],
+              ),
+            ),
+            SafeArea(
+              top: false,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                decoration: BoxDecoration(
+                  color: c.section,
+                  border: Border(top: BorderSide(color: c.cardBorder)),
+                ),
+                // The main action is big and full width; Back / Skip sit
+                // underneath so the next move is always obvious.
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FilledButton.icon(
+                      key: const Key('tour-next'),
+                      onPressed: onNext,
+                      iconAlignment: IconAlignment.end,
+                      icon: Icon(isDone ? Icons.check : Icons.arrow_forward),
+                      label: Text(nextLabel),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        textStyle: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    // Shrinks to fit with very large text on small phones.
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        if (step > 0)
+                          small(
+                            TextButton.icon(
+                              onPressed: onBack,
+                              icon: const Icon(Icons.arrow_back, size: 18),
+                              label: Text(L.back),
+                            ),
+                          )
+                        else if (onChangeChoice != null)
+                          small(
+                            TextButton.icon(
+                              key: const Key('tour-change-choice'),
+                              onPressed: onChangeChoice,
+                              icon: const Icon(Icons.arrow_back, size: 18),
+                              label: Text(L.backToChoices),
+                            ),
+                          )
+                        else
+                          const SizedBox.shrink(),
+                        if (!isDone)
+                          small(
+                            TextButton(
+                              onPressed: onSkip,
+                              child: Text(L.skipStep),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Big friendly header for each step: icon, title and what it's about.
 class _StepHeader extends StatelessWidget {
-  const _StepHeader({required this.step});
+  const _StepHeader({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
 
-  final _Step step;
+  final IconData icon;
+  final String title;
+  final String subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -1382,7 +1554,7 @@ class _StepHeader extends StatelessWidget {
               color: c.expenseBlue.withValues(alpha: 0.25),
               shape: BoxShape.circle,
             ),
-            child: Icon(step.icon, size: 30, color: c.text),
+            child: Icon(icon, size: 30, color: c.text),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -1390,7 +1562,7 @@ class _StepHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  step.title,
+                  title,
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
@@ -1399,7 +1571,7 @@ class _StepHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  step.subtitle,
+                  subtitle,
                   style: TextStyle(fontSize: 15, color: c.textSecondary),
                 ),
               ],
@@ -1437,12 +1609,9 @@ class _HowTo extends StatelessWidget {
       padding: const EdgeInsets.only(top: 10, left: 4, right: 4),
       child: Column(
         children: [
-          tip(
-            Icons.edit_outlined,
-            'Type a monthly amount for what applies to you.',
-          ),
-          tip(Icons.remove, 'Leave anything that doesn\'t apply blank.'),
-          tip(Icons.info_outline, 'Tap ⓘ to see what an item means.'),
+          tip(Icons.edit_outlined, L.typeMonthly),
+          tip(Icons.remove, L.leaveBlankNA),
+          tip(Icons.info_outline, L.tapInfo),
         ],
       ),
     );
@@ -1461,12 +1630,12 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: EdgeInsets.only(bottom: 14),
       child: Material(
         color: c.section,
         borderRadius: BorderRadius.circular(20),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+          padding: EdgeInsets.fromLTRB(16, 14, 16, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1480,13 +1649,13 @@ class _Card extends StatelessWidget {
               ),
               if (subtitle != null)
                 Padding(
-                  padding: const EdgeInsets.only(top: 2),
+                  padding: EdgeInsets.only(top: 2),
                   child: Text(
                     subtitle!,
                     style: TextStyle(fontSize: 13, color: c.muted),
                   ),
                 ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
               ...children,
             ],
           ),
@@ -1509,7 +1678,7 @@ class _AmountRow extends StatelessWidget {
     final item = line.item;
     final monthly = line.monthly;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.only(bottom: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1520,45 +1689,45 @@ class _AmountRow extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        item.name,
+                        item.label,
                         style: TextStyle(fontSize: 16, color: c.text),
                       ),
                     ),
-                    _InfoTip(item.info),
+                    _InfoTip(item.infoLabel),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               _MoneyBox(
                 fieldKey: ValueKey('tour-${item.key}'),
                 controller: line.amount,
-                suffix: item.yearly ? '/ yr' : null,
+                suffix: item.yearly ? L.perYrSuffix : null,
                 onChanged: onChanged,
               ),
             ],
           ),
           if (item.yearly && monthly != null)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: EdgeInsets.only(top: 4),
               child: Text(
-                '= ${money(double.parse(monthly.toStringAsFixed(2)))} a month',
+                L.equalsAMonth(money(double.parse(monthly.toStringAsFixed(2)))),
                 textAlign: TextAlign.right,
                 style: TextStyle(fontSize: 13, color: c.expenseBlue),
               ),
             ),
           if (line.saved != null)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: EdgeInsets.only(top: 6),
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
-                      'Saved so far',
+                      L.savedSoFarShort,
                       textAlign: TextAlign.right,
                       style: TextStyle(fontSize: 13, color: c.muted),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   _MoneyBox(
                     fieldKey: ValueKey('tour-${item.key}-saved'),
                     controller: line.saved!,
@@ -1581,7 +1750,7 @@ class _CustomRow extends StatelessWidget {
     required this.onRemove,
     required this.id,
     this.withCycle = false,
-    this.namePlaceholder = 'Name',
+    this.namePlaceholder,
   });
 
   final _Custom row;
@@ -1590,7 +1759,7 @@ class _CustomRow extends StatelessWidget {
   /// "card title-row number", used for the boxes' keys.
   final String id;
   final bool withCycle;
-  final String namePlaceholder;
+  final String? namePlaceholder;
 
   @override
   Widget build(BuildContext context) {
@@ -1605,7 +1774,7 @@ class _CustomRow extends StatelessWidget {
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 isDense: true,
-                hintText: namePlaceholder,
+                hintText: namePlaceholder ?? L.name,
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -1631,7 +1800,7 @@ class _CustomRow extends StatelessWidget {
             ),
           ],
           IconButton(
-            tooltip: 'Remove',
+            tooltip: L.remove,
             visualDensity: VisualDensity.compact,
             onPressed: onRemove,
             icon: Icon(Icons.close, size: 20, color: context.colors.muted),

@@ -8,19 +8,24 @@
 ///   Income - Expense_Total = Remaining_Income
 library;
 
+import 'strings.dart';
+
 enum FolderType {
-  expense('Expenses'),
-  subscription('Subscriptions'),
-  savings('Savings'),
+  expense,
+  subscription,
+  savings,
 
   /// Folders made by the guided tour (Housing, Needs...), shown in the
   /// Budget container at the top of home.
-  budget('Budget');
-
-  const FolderType(this.label);
+  budget;
 
   /// Section title on the home page.
-  final String label;
+  String get label => switch (this) {
+    expense => L.expenses,
+    subscription => L.subscriptions,
+    savings => L.savings,
+    budget => L.tabBudget,
+  };
 
   /// The containers listed under Budget on home, in order (each has its own
   /// show/hide switch in Settings).
@@ -33,14 +38,21 @@ enum FolderType {
 /// [balance] is different: it is a one-off amount on hand, so nothing is
 /// converted and the per-week / per-year breakdowns don't apply.
 enum PayFrequency {
-  monthly('Monthly', 12, 1, 'Monthly income'),
-  weekly('Weekly', 52, 4, 'Weekly paycheck'),
-  biweekly('Bi-weekly', 26, 2, 'Paycheck every 2 weeks'),
-  salary('Salary', 1, 1 / 12, 'Yearly salary'),
-  balance('Current balance', 0, 0, 'Current balance');
+  monthly(12, 1),
+  weekly(52, 4),
+  biweekly(26, 2),
+  salary(1, 1 / 12),
+  balance(0, 0);
 
-  const PayFrequency(this.label, this.perYear, this.perMonth, this.amountLabel);
-  final String label;
+  const PayFrequency(this.perYear, this.perMonth);
+
+  String get label => switch (this) {
+    monthly => L.monthly,
+    weekly => L.weekly,
+    biweekly => L.biweekly,
+    salary => L.salary,
+    balance => L.currentBalance,
+  };
 
   /// Paychecks per year (0 for [balance]); used for the yearly total.
   final int perYear;
@@ -49,24 +61,43 @@ enum PayFrequency {
   final double perMonth;
 
   /// Label for the amount field in settings.
-  final String amountLabel;
+  String get amountLabel => switch (this) {
+    monthly => L.monthlyIncome,
+    weekly => L.weeklyPaycheck,
+    biweekly => L.biweeklyPaycheck,
+    salary => L.yearlySalary,
+    balance => L.currentBalance,
+  };
 
   bool get isBalance => this == PayFrequency.balance;
 }
 
 /// How often a subscription is charged. Totals are always per month.
 enum BillingCycle {
-  daily('Daily', 'day', 30),
-  weekly('Weekly', 'wk', 4),
-  monthly('Monthly', 'mo', 1),
-  quarterly('Every 3 months', 'qtr', 1 / 3),
-  yearly('Yearly', 'yr', 1 / 12);
+  daily(30),
+  weekly(4),
+  monthly(1),
+  quarterly(1 / 3),
+  yearly(1 / 12);
 
-  const BillingCycle(this.label, this.short, this.perMonth);
-  final String label;
+  const BillingCycle(this.perMonth);
+
+  String get label => switch (this) {
+    daily => L.daily,
+    weekly => L.weekly,
+    monthly => L.monthly,
+    quarterly => L.every3Months,
+    yearly => L.yearly,
+  };
 
   /// Short suffix shown after a price, e.g. "$9.99 / mo".
-  final String short;
+  String get short => switch (this) {
+    daily => L.dayShort,
+    weekly => L.wkShort,
+    monthly => L.moShort,
+    quarterly => L.qtrShort,
+    yearly => L.yrShort,
+  };
 
   /// How many charges fall in an average month (a month = 30 days or
   /// 4 weeks, matching the pay math).

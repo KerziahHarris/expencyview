@@ -1,0 +1,179 @@
+# Texto de la interfaz de ExpencyView agregado después del primer archivo (español de México). Formato: key = text
+# Traduce solo el texto después de "=". Conserva los {placeholders} tal como están.
+# "\n" significa un salto de línea.
+# Objetivo: español mexicano sencillo (es-MX), con palabras comunes de uso diario.
+# Devuelve el mismo archivo con el texto traducido: mismas claves, mismo orden.
+
+## Modes & welcome
+welcomeHowUse = ¿Cómo vas a usar ExpencyView?
+welcomePickIntro = Elige una opción para empezar una configuración guiada corta. Puedes cambiarla cuando quieras en Configuración.
+modePersonal = Personal
+modePersonalText = Lleva el control de tus ingresos, recibos, suscripciones y ahorros. Las herramientas de negocio se mantienen ocultas.
+modeBusiness = Negocio
+modeBusinessText = Lleva el control de tu pequeño negocio: dinero que entra, dinero que sale, ganancias y clientes. Tu negocio se convierte en la pantalla de inicio y el presupuesto personal queda oculto.
+modeBoth = Ambos
+modeBothText = Mantén tu presupuesto personal y tu negocio lado a lado, cada uno en su propia pantalla.
+modePersonalShort = Solo tu propio dinero
+modeBusinessShort = Solo tu negocio
+modeBothShort = Personal y negocio
+tryDemoLink = ¿Aún no quieres poner tus datos? Prueba un demo
+language = Idioma
+howYouUse = Cómo usas ExpencyView
+bothViewTitle = Dinero personal y del negocio
+bothSeparate = Mantener por separado
+bothSeparateSub = Los totales personales y del negocio nunca se suman entre sí
+bothMerged = Págate un sueldo desde el negocio
+bothMergedSub = Suma una parte de las ganancias del negocio a tus ingresos personales
+ownerShare = Parte de las ganancias que te pagas: {pct}%
+payFromBusiness = Incluye {amount} de pago desde tu negocio
+businessSetup = Configuración del negocio
+businessSetupSub = Revisa los números de tu negocio paso a paso
+tabBusiness = Negocio
+tabCompare = Comparar
+translationNote = Las traducciones pueden tener errores.
+reportTranslation = Reportar un error
+
+## Business home
+yourBusiness = Tu negocio
+bizRevenue = Dinero que entra
+bizCosts = Dinero que sale
+bizProfit = Ganancia
+bizLoss = Pérdida
+periodWeek = Semana
+periodMonth = Mes
+periodQuarter = Trimestre
+periodYear = Año
+perWeekLower = por semana
+perMonthLower = por mes
+perQuarterLower = por trimestre
+perYearLower = por año
+bizPeriodNote = Estimados a partir de tus cifras mensuales (un mes = 4 semanas).
+marginLabel = Margen de ganancia {pct}%
+costToRevenue = Relación entre costos e ingresos
+costToRevenueText = Por cada $100 que entran, alrededor de ${pct} se van en costos.
+costToRevenueOver = Los costos son más altos que los ingresos en este momento.
+costToRevenueNone = Agrega dinero que entra para ver esto.
+addRevenue = Agregar dinero que entra
+revenueEmpty = Agrega lo que vendes o ganas, como ventas o servicios.
+addCost = Agregar un costo
+costsEmpty = Agrega renta, insumos, comisiones, anuncios y otros costos.
+costType = Tipo de costo
+fixedCost = Fijo
+variableCost = Variable
+costTypeHelp = Los costos fijos se mantienen igual cada mes (renta). Los costos variables crecen con las ventas (ingredientes, comisiones de tarjeta).
+editRevenue = Editar dinero que entra
+editCost = Editar costo
+bizName = Nombre del negocio
+customersTitle = Clientes y comisiones
+thisMonthLabel = Este mes ({month})
+customers = Clientes
+commissionSales = Ventas con comisión
+commissionTotal = Comisión total pagada
+updateThisMonth = Actualizar este mes
+countsEmpty = Agrega cuántos clientes tuviste este mes.
+customersVsLast = {change} clientes frente al mes anterior
+breakEven = Alrededor de {count} clientes al mes cubren tus costos fijos.
+breakEvenNone = Agrega clientes, dinero que entra y costos para ver tu punto de equilibrio.
+perCustomer = Cada cliente aporta alrededor de {amount}
+avgCommission = Comisión promedio: {amount}
+estimatorTitle = ¿Qué pasaría si...? Estimador de clientes
+estCustomers = Clientes en un mes
+estCommissions = Ventas con comisión en un mes
+estNote = Un estimado aproximado usando tus propios promedios. Los meses reales serán distintos.
+estNeedsData = Agrega los clientes de este mes y el dinero que entra para usar el estimador.
+pricesTitle = Precios
+addProduct = Agregar un producto o servicio
+productsEmpty = Agrega lo que vendes para seguir cómo cambia su precio.
+productName = Producto o servicio
+newPrice = Precio nuevo (desde hoy)
+priceSince = {change} desde {date}
+priceNoChange = Agrega un precio nuevo después para ver el cambio
+priceWhatIf = Si todos los precios cambiaran en un {pct}%
+priceWhatIfResult = Dinero que entra de alrededor de {amount} al mes ({change})
+priceWhatIfNote = Supone que los clientes compran la misma cantidad. En la realidad, los clientes pueden reaccionar ante un cambio de precio.
+bizEstimateNote = Todas las cifras del negocio son estimados basados en lo que ingresas, no son asesoría contable ni fiscal.
+
+## Compare
+compareTitle = Comparar opciones
+compareIntro = Evalúa proveedores e ideas de promoción lado a lado: costo, ventajas y desventajas.
+groupSupplies = Insumos
+groupMarketing = Promoción
+addOption = Agregar una opción
+editOption = Editar opción
+optionName = Nombre de la opción
+cost = Costo
+prosHint = Ventajas (una por línea)
+consHint = Desventajas (una por línea)
+pros = Ventajas
+cons = Desventajas
+lowestCost = Costo más bajo
+moreThanLowest = {amount} al mes más que la opción más baja
+compareEmpty = Agrega dos o más opciones para compararlas.
+monthAndYear = {month} al mes · {year} al año
+compareNote = Los costos son tus propios estimados. Revisa los precios actuales antes de decidir.
+
+## Business tour
+bizTourNameText = ¿Cómo se llama tu negocio? Esto solo se te muestra a ti.
+bizTourInText = Lo que vendes o ganas, y con qué frecuencia. Números aproximados están bien.
+bizTourOutText = Renta, insumos, comisiones, anuncios, software, sueldos. Marca como Variable los costos que crecen con las ventas.
+bizTourCustText = Cuántos clientes tuviste este mes. Esto calcula el punto de equilibrio y el estimador.
+bizTourDone = ¡Todo listo! Aquí tienes tu negocio de un vistazo.
+
+## Demo
+demoIntroTitle = Prueba ExpencyView con datos de ejemplo
+demoBenefit1 = Mira cada pantalla llena antes de agregar tus propios datos.
+demoBenefit2 = Toca, edita y explora libremente. Los cambios se borran al salir.
+demoBenefit3 = Tu información real nunca se abre, se cambia ni se envía a ningún lado.
+demoStart = Iniciar el demo
+demoBanner = Modo demo
+demoBannerSub = Datos de ejemplo, no se guarda nada
+exitDemo = Salir del demo
+offInDemo = No disponible en modo demo.
+demoPointTotals = Tus totales: dinero que entra, gastos y lo que queda.
+demoPointAdd = Agrega recibos, suscripciones y ahorros aquí.
+demoPointTabs = Toca estos botones, o desliza, para cambiar de pantalla.
+demoPointSettings = Configuración: idioma, apariencia y cómo usas la app.
+demoPointBiz = Tu negocio: ganancias, tendencias y estimados.
+demoPointExit = Sal del demo cuando quieras. Tus propios datos están esperando, intactos.
+demoBills = Recibos
+demoRent = Renta
+demoInternet = Internet
+demoPhone = Teléfono
+demoStreaming = Streaming
+demoEmergency = Fondo de emergencia
+demoBizName = Panadería de ejemplo
+demoBizBread = Pan y repostería
+demoBizCatering = Banquetes
+demoBizRent = Renta del local
+demoBizInsurance = Seguro
+demoBizIngredients = Ingredientes
+demoBizCardFees = Comisiones de tarjeta
+demoBizSourdough = Pan de masa madre
+demoBizCroissant = Croissant
+demoOptFlourA = Harina: molino local
+demoOptFlourAPros = Harina más fresca\nEntrega dos veces por semana
+demoOptFlourACons = Cuesta más
+demoOptFlourB = Harina: club de precios
+demoOptFlourBPros = Precio más bajo\nAbre hasta tarde
+demoOptFlourBCons = Tienes que recogerla tú\nSolo se vende por volumen
+demoOptFlyers = Volantes
+demoOptFlyersPros = Llega a los vecinos\nFácil de repartir
+demoOptFlyersCons = Difícil medir resultados
+demoOptSocialAds = Anuncios en redes sociales
+demoOptSocialAdsPros = Puedes dirigirlos a personas cercanas\nPuedes detenerlos cuando quieras
+demoOptSocialAdsCons = Toma tiempo aprender\nLos costos pueden acumularse
+
+## Share & review
+shareApp = Compartir ExpencyView
+shareAppSub = Envía el enlace a un amigo
+shareText = Un controlador de presupuesto gratis y privado que funciona en tu navegador.
+linkCopied = Enlace copiado
+supportKofi = Apoyar en Ko-fi
+reviewTitle = ¿Te está gustando ExpencyView?
+reviewText = Una reseña rápida ayuda a mejorarla para todos.
+reviewYes = Dejar una reseña
+reviewNo = No, gracias
+dismiss = Cerrar
+
+## Wide screen
+glanceBizEmpty = Agrega dinero que entra y dinero que sale para ver tu negocio de un vistazo.

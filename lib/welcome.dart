@@ -1,19 +1,36 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'business.dart';
+import 'demo.dart';
+import 'language_picker.dart';
 import 'tour.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'strings.dart';
 
 /// First-time welcome: a full screen (not a pop-up, so it can't be tapped
-/// away by mistake) with two clear choices.
+/// away by mistake). Pick a language, then how the app will be used; each
+/// choice starts the matching guided setup. Or try the demo first.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key, required this.store});
 
   final ExpenseStore store;
 
-  void _start(BuildContext context) {
+  /// Sets the mode and starts its setup: the budget tour, the business
+  /// setup, or both in a row. "Back to the 3 choices" on a setup's first
+  /// step returns here; the welcome only closes once a setup was finished
+  /// or left.
+  Future<void> _choose(BuildContext context, AppMode mode) async {
+    store.setMode(mode);
+    if (mode != AppMode.business) {
+      final r = await startTour(context, store, fromWelcome: true);
+      if (r == tourChangeChoice || !context.mounted) return;
+    }
+    if (mode != AppMode.personal) {
+      final r = await startBusinessTour(context, store, fromWelcome: true);
+      if (r == tourChangeChoice) return;
+    }
     store.markWelcomeSeen();
-    startTour(context, store);
   }
 
   @override
@@ -23,17 +40,19 @@ class WelcomeScreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(28),
+            padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
+              constraints: const BoxConstraints(maxWidth: 480),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const LanguagePicker(),
+                  const SizedBox(height: 20),
                   Center(
                     child: Container(
-                      width: 120,
-                      height: 120,
-                      padding: const EdgeInsets.all(22),
+                      width: 96,
+                      height: 96,
+                      padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
@@ -46,13 +65,13 @@ class WelcomeScreen extends StatelessWidget {
                       child: Image.asset(
                         'assets/icon/logo_mark.png',
                         color: c.text,
-                        semanticLabel: 'ExpencyView logo',
+                        semanticLabel: L.logoLabel,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 16),
                   Text(
-                    'Welcome to ExpencyView',
+                    L.welcomeTitle,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 30,
@@ -60,52 +79,155 @@ class WelcomeScreen extends StatelessWidget {
                       color: c.text,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(
-                    'A place to view your expenses.',
+                    L.welcomeTagline,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 18, color: c.textSecondary),
                   ),
-                  const SizedBox(height: 32),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: c.section,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Text(
-                      'New here? The guided tour walks you through your '
-                      'income, home, everyday needs, getting around, wants '
-                      'and savings, one simple step at a time. It takes '
-                      'about 5 minutes, and you can skip any step.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 15,
-                        height: 1.45,
-                        color: c.textSecondary,
-                      ),
-                    ),
-                  ),
                   const SizedBox(height: 24),
-                  FilledButton.icon(
-                    onPressed: () => _start(context),
-                    icon: const Icon(Icons.play_arrow_rounded),
-                    label: const Text('Start the guided tour'),
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      textStyle: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      L.welcomeHowUse,
+                      style: TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w800,
+                        color: c.text,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 4),
+                  Text(
+                    L.welcomePickIntro,
+                    style: TextStyle(fontSize: 15, color: c.textSecondary),
+                  ),
+                  const SizedBox(height: 14),
+                  ModeChoice(
+                    key: const Key('mode-personal'),
+                    icon: Icons.person_outline_rounded,
+                    title: L.modePersonal,
+                    text: L.modePersonalText,
+                    onTap: () => _choose(context, AppMode.personal),
+                  ),
+                  const SizedBox(height: 12),
+                  ModeChoice(
+                    key: const Key('mode-business'),
+                    icon: Icons.storefront_outlined,
+                    title: L.modeBusiness,
+                    text: L.modeBusinessText,
+                    onTap: () => _choose(context, AppMode.business),
+                  ),
+                  const SizedBox(height: 12),
+                  ModeChoice(
+                    key: const Key('mode-both'),
+                    icon: Icons.join_inner_rounded,
+                    title: L.modeBoth,
+                    text: L.modeBothText,
+                    onTap: () => _choose(context, AppMode.both),
+                  ),
+                  const SizedBox(height: 18),
+                  TextButton.icon(
+                    key: const Key('welcome-demo'),
+                    onPressed: () => openDemoIntro(context),
+                    icon: const Icon(Icons.play_lesson_outlined),
+                    label: Text(L.tryDemoLink, textAlign: TextAlign.center),
+                  ),
                   TextButton(
                     onPressed: store.markWelcomeSeen,
-                    child: const Text('Skip for now'),
+                    child: Text(L.skipForNow),
                   ),
                 ],
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A large, tappable card describing one way to use the app.
+class ModeChoice extends StatelessWidget {
+  const ModeChoice({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.text,
+    required this.onTap,
+    this.selected = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String text;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: c.section,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: selected ? c.expenseBlue : Colors.transparent,
+                width: 2,
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: c.expenseBlue.withValues(alpha: 0.18),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 28, color: c.text),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: c.text,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        text,
+                        style: TextStyle(
+                          fontSize: 15,
+                          height: 1.35,
+                          color: c.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  selected
+                      ? Icons.check_circle_rounded
+                      : Icons.chevron_right_rounded,
+                  color: selected ? c.expenseBlue : c.muted,
+                ),
+              ],
             ),
           ),
         ),
@@ -123,16 +245,12 @@ Future<void> confirmClearAllData(
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Clear all data?'),
-      content: const Text(
-        'Are you sure? This permanently deletes your income, expenses, '
-        'savings, subscriptions, budgets and settings from this device. '
-        'It can\'t be undone.',
-      ),
+      title: Text(L.clearAllDataQ),
+      content: Text(L.clearAllDataText),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Cancel'),
+          child: Text(L.cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -140,7 +258,7 @@ Future<void> confirmClearAllData(
             foregroundColor: ctx.colors.onHomeButton,
           ),
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('Clear everything'),
+          child: Text(L.clearEverything),
         ),
       ],
     ),
@@ -162,7 +280,10 @@ Future<void> showUpdateNotice(
   final choice = await showDialog<String>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => _UpdateDialog(didTour: didTour),
+    builder: (_) => _UpdateDialog(
+      didTour: didTour,
+      offerBusiness: store.mode == AppMode.personal,
+    ),
   );
   store.markUpdateSeen();
   if (!context.mounted) return;
@@ -171,13 +292,20 @@ Future<void> showUpdateNotice(
       await startTour(context, store);
     case 'learn':
       await onLearnTour?.call();
+    case 'business':
+      // Keep their personal side and add the business one next to it.
+      store.setMode(AppMode.both);
+      await startBusinessTour(context, store);
     case 'fresh':
       await confirmClearAllData(context, store);
   }
 }
 
 class _UpdateDialog extends StatelessWidget {
-  const _UpdateDialog({required this.didTour});
+  const _UpdateDialog({required this.didTour, required this.offerBusiness});
+
+  /// Personal-only users get an "Add a business" button.
+  final bool offerBusiness;
 
   /// Already did the budget tour: offer the Learn tour, not that one again.
   final bool didTour;
@@ -214,7 +342,7 @@ class _UpdateDialog extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'ExpencyView has been updated',
+                L.appUpdated,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 22,
@@ -224,7 +352,7 @@ class _UpdateDialog extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                "What's new in version $noticeVersion",
+                L.whatsNewInVersion(noticeVersion),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, color: c.muted),
               ),
@@ -232,39 +360,44 @@ class _UpdateDialog extends StatelessWidget {
                 child: TextButton.icon(
                   onPressed: () => showWhatsNew(context),
                   icon: const Icon(Icons.auto_awesome_outlined, size: 18),
-                  label: const Text("What's New?"),
+                  label: Text(L.whatsNewQ),
                 ),
               ),
               const SizedBox(height: 8),
-              point(
-                Icons.lightbulb_outline_rounded,
-                'Learn: short money lessons you can try with your numbers',
-              ),
-              point(
-                Icons.calculate_outlined,
-                'Calculator: see how savings grow and what loans really cost',
-              ),
-              point(Icons.swipe, 'Swipe left or right to move between pages'),
-              point(
-                Icons.contrast,
-                'Easier to read: larger buttons, bigger text and a High '
-                'contrast option',
-              ),
+              point(Icons.storefront_outlined, L.updateBusiness),
+              point(Icons.translate_rounded, L.updateSpanish),
+              point(Icons.play_circle_outline_rounded, L.updateDemo),
+              point(Icons.unfold_less_rounded, L.updatePanels),
               const SizedBox(height: 12),
-              if (didTour)
+              if (offerBusiness) ...[
                 FilledButton.icon(
+                  key: const Key('update-add-business'),
+                  onPressed: () => Navigator.pop(context, 'business'),
+                  icon: const Icon(Icons.add_business_outlined),
+                  label: Text(L.addBusiness),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              // Learn is hidden in Spanish, so no Learn tour there.
+              if (didTour && L.isSpanish)
+                const SizedBox.shrink()
+              else if (didTour)
+                FilledButton.tonalIcon(
                   onPressed: () => Navigator.pop(context, 'learn'),
                   icon: const Icon(Icons.lightbulb_outline_rounded),
-                  label: const Text('Take the Learn tour'),
+                  label: Text(L.takeLearnTour),
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                 )
               else
-                FilledButton.icon(
+                FilledButton.tonalIcon(
                   onPressed: () => Navigator.pop(context, 'tour'),
                   icon: const Icon(Icons.play_arrow_rounded),
-                  label: const Text('Try the new guided tour'),
+                  label: Text(L.tryNewTour),
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
@@ -273,7 +406,7 @@ class _UpdateDialog extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: () => Navigator.pop(context, 'fresh'),
                 icon: const Icon(Icons.restart_alt),
-                label: const Text('Start fresh (reset my data)'),
+                label: Text(L.startFresh),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: c.negative,
                   side: BorderSide(color: c.negative.withValues(alpha: 0.5)),
@@ -283,7 +416,7 @@ class _UpdateDialog extends StatelessWidget {
               const SizedBox(height: 4),
               TextButton(
                 onPressed: () => Navigator.pop(context, 'later'),
-                child: const Text('Maybe later'),
+                child: Text(L.maybeLater),
               ),
             ],
           ),
@@ -353,7 +486,7 @@ Future<void> showWhatsNew(BuildContext context) => showDialog<void>(
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 24, 24, 4),
               child: Text(
-                "What's New in $appVersion",
+                L.whatsNewIn(appVersion),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
@@ -367,41 +500,24 @@ Future<void> showWhatsNew(BuildContext context) => showDialog<void>(
                 child: Column(
                   children: [
                     item(
-                      Icons.lightbulb_outline_rounded,
-                      'Learn',
-                      'A guided path in 3 steps: short lessons on credit '
-                          'cards, car loans, savings and rising prices. Try '
-                          'each one with your own numbers.',
+                      Icons.storefront_outlined,
+                      L.newBizTitle,
+                      L.newBizText,
                     ),
                     item(
-                      Icons.calculate_outlined,
-                      'Calculator',
-                      'See what a loan really costs, how savings grow over '
-                          'time, and look up money words.',
+                      Icons.translate_rounded,
+                      L.newSpanishTitle,
+                      L.newSpanishText,
                     ),
                     item(
-                      Icons.desktop_windows_outlined,
-                      'Made for bigger screens',
-                      'On a laptop or desktop, your chart, a quick summary '
-                          'and your Learn progress sit beside the home page.',
+                      Icons.play_circle_outline_rounded,
+                      L.newDemoTitle,
+                      L.newDemoText,
                     ),
                     item(
-                      Icons.swipe,
-                      'Swipe between pages',
-                      'Swipe left or right to change pages. Swipe from the '
-                          'left edge to leave Settings.',
-                    ),
-                    item(
-                      Icons.contrast,
-                      'Easier to read',
-                      'Larger buttons, text that can grow up to 200%, and '
-                          'a High contrast option (Settings → Accessibility).',
-                    ),
-                    item(
-                      Icons.rate_review_outlined,
-                      'Send feedback',
-                      'Tell us what to improve, right inside the app '
-                          '(Settings → Send feedback).',
+                      Icons.unfold_less_rounded,
+                      L.newPanelsTitle,
+                      L.newPanelsText,
                     ),
                   ],
                 ),
@@ -413,7 +529,7 @@ Future<void> showWhatsNew(BuildContext context) => showDialog<void>(
                 alignment: Alignment.centerRight,
                 child: FilledButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Got it'),
+                  child: Text(L.gotIt),
                 ),
               ),
             ),

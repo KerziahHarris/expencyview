@@ -16,6 +16,7 @@ import 'glossary.dart';
 import 'learn_widgets.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'strings.dart';
 
 enum _Tool { loan, grow, words }
 
@@ -38,7 +39,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
         Text(
-          'Calculator',
+          L.tabCalculator,
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.w800,
@@ -47,7 +48,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
         ),
         const SizedBox(height: 4),
         Text(
-          'Type in real numbers and see what changes.',
+          L.calcIntro,
           style: TextStyle(fontSize: 16, color: c.textSecondary),
         ),
         const SizedBox(height: 14),
@@ -55,21 +56,21 @@ class _CalculatorPageState extends State<CalculatorPage> {
         const SizedBox(height: 14),
         SegmentedButton<_Tool>(
           showSelectedIcon: false,
-          segments: const [
+          segments: [
             ButtonSegment(
               value: _Tool.loan,
               icon: Icon(Icons.request_quote_outlined),
-              label: Text('Loan cost'),
+              label: Text(L.loanCost),
             ),
             ButtonSegment(
               value: _Tool.grow,
               icon: Icon(Icons.trending_up),
-              label: Text('Grow savings'),
+              label: Text(L.growSavings),
             ),
             ButtonSegment(
               value: _Tool.words,
               icon: Icon(Icons.search),
-              label: Text('Word lookup'),
+              label: Text(L.wordLookup),
             ),
           ],
           selected: {_tool},
@@ -173,7 +174,7 @@ class _GrowToolState extends State<_GrowTool> {
       ])
         if (b.rate != _rate)
           GrowthSeries(
-            'What if ${b.rate}% (${b.label.toLowerCase()})',
+            L.whatIfRate('${b.rate}', b.label.toLowerCase()),
             _path(b.rate),
             style,
           ),
@@ -185,7 +186,7 @@ class _GrowToolState extends State<_GrowTool> {
             Expanded(
               flex: 3,
               child: NumberBox(
-                label: 'I\'ll add',
+                label: L.illAdd,
                 prefix: '\$ ',
                 controller: _amount,
                 fieldKey: const ValueKey('grow-amount'),
@@ -196,7 +197,7 @@ class _GrowToolState extends State<_GrowTool> {
             Expanded(
               flex: 3,
               child: NumberBox(
-                label: 'Already saved',
+                label: L.alreadySaved,
                 prefix: '\$ ',
                 controller: _start,
                 fieldKey: const ValueKey('grow-start'),
@@ -207,7 +208,7 @@ class _GrowToolState extends State<_GrowTool> {
         ),
         const SizedBox(height: 12),
         Text(
-          'How often will you add to it?',
+          L.howOftenAdd,
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
@@ -237,7 +238,7 @@ class _GrowToolState extends State<_GrowTool> {
         ),
         const SizedBox(height: 14),
         Text(
-          'For $years year${years == 1 ? '' : 's'}',
+          years == 1 ? L.forOneYear : L.forYears(years),
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
@@ -250,21 +251,21 @@ class _GrowToolState extends State<_GrowTool> {
           min: 1,
           max: 40,
           divisions: 39,
-          label: '$years years',
+          label: L.yearsCount(years),
           onChanged: (v) => setState(() => _years = v),
         ),
         SegmentedButton<bool>(
           showSelectedIcon: false,
-          segments: const [
+          segments: [
             ButtonSegment(
               value: true,
               icon: Icon(Icons.ac_unit),
-              label: Text('Snowball (compound)'),
+              label: Text(L.snowball),
             ),
             ButtonSegment(
               value: false,
               icon: Icon(Icons.horizontal_rule),
-              label: Text('Flat (simple)'),
+              label: Text(L.flat),
             ),
           ],
           selected: {_compound},
@@ -272,7 +273,7 @@ class _GrowToolState extends State<_GrowTool> {
         ),
         const SizedBox(height: 18),
         Text(
-          'In $years years: ${_m(mine.last)}',
+          L.inYears(years, _m(mine.last)),
           key: const ValueKey('grow-result'),
           style: TextStyle(
             fontSize: 26,
@@ -283,10 +284,10 @@ class _GrowToolState extends State<_GrowTool> {
         const SizedBox(height: 4),
         Row(
           children: [
-            Expanded(child: _Stat('Your money in', _m(putIn), c.text)),
+            Expanded(child: _Stat(L.yourMoneyIn, _m(putIn), c.text)),
             Expanded(
               child: _Stat(
-                'Free growth',
+                L.freeGrowth,
                 '+${_m(math.max(0, mine.last - putIn))}',
                 c.savingsGreen,
               ),
@@ -295,13 +296,16 @@ class _GrowToolState extends State<_GrowTool> {
         ),
         const SizedBox(height: 14),
         GrowthChart(
-          summary:
-              'Adding ${_m(parseMoney(_amount.text) ?? 0)} '
-              '${_cadence.label.toLowerCase()} at $_rate% for $years years '
-              'grows to ${_m(mine.last)}.',
+          summary: L.growSummary(
+            _m(parseMoney(_amount.text) ?? 0),
+            _cadence.label.toLowerCase(),
+            '$_rate',
+            years,
+            _m(mine.last),
+          ),
           series: [
             GrowthSeries(
-              'Your plan ($_rate%)',
+              L.yourPlan('$_rate'),
               mine,
               LineStyle.solid,
               bold: true,
@@ -309,13 +313,9 @@ class _GrowToolState extends State<_GrowTool> {
             ...whatIfs,
           ],
         ),
-        const EstimateNote(
-          'Dotted and dashed lines are hypothetical benchmark examples from '
-          'national averages, not a recommendation. Rates, rising prices '
-          'and taxes vary, and investments can lose value.',
-        ),
+        EstimateNote(L.benchmarkNote),
         Expandable(
-          title: 'Tap to learn: ${flatVsSnowball.name}',
+          title: L.tapToLearn(flatVsSnowball.name),
           icon: Icons.menu_book_outlined,
           child: const TermBody(flatVsSnowball),
         ),
@@ -385,7 +385,7 @@ class _LoanToolState extends State<_LoanTool> {
     return _Panel(
       children: [
         NumberBox(
-          label: 'Amount you\'d borrow',
+          label: L.amountBorrow,
           prefix: '\$ ',
           controller: _amount,
           fieldKey: const ValueKey('loan-amount'),
@@ -395,12 +395,12 @@ class _LoanToolState extends State<_LoanTool> {
         RatePicker(
           presets: loanPresets,
           value: _rate,
-          label: 'Yearly borrowing cost (APR)',
+          label: L.apr,
           onChanged: (v) => setState(() => _rate = v),
         ),
         const SizedBox(height: 14),
         Text(
-          'Loan length',
+          L.loanLength,
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
@@ -417,7 +417,7 @@ class _LoanToolState extends State<_LoanTool> {
                 showCheckmark: false,
                 materialTapTargetSize: MaterialTapTargetSize.padded,
                 selected: _months == m,
-                label: Text('$m mo'),
+                label: Text(L.monthsShort(m)),
                 onSelected: (_) => setState(() => _months = m),
               ),
           ],
@@ -426,28 +426,31 @@ class _LoanToolState extends State<_LoanTool> {
           const SizedBox(height: 18),
           Row(
             children: [
-              Expanded(child: _Stat('Each month', _m(pay), c.text)),
-              Expanded(child: _Stat('Total you pay', _m(total), c.negative)),
+              Expanded(child: _Stat(L.eachMonth, _m(pay), c.text)),
+              Expanded(child: _Stat(L.totalYouPay, _m(total), c.expenseBlue)),
             ],
           ),
           const SizedBox(height: 14),
           CostBars(
-            summary:
-                'Borrowing ${_m(amount)} at $_rate% for $_months months costs '
-                '${_m(total)} in total, including ${_m(total - amount)} '
-                'interest.',
-            baseLabel: 'Borrowed',
+            summary: L.loanSummary(
+              _m(amount),
+              '$_rate',
+              _months,
+              _m(total),
+              _m(total - amount),
+            ),
+            baseLabel: L.borrowed,
             bars: [
               CostBar(
-                '$_months months',
-                '${_m(pay)} a month',
+                L.monthsCount(_months),
+                L.aMonth(_m(pay)),
                 amount,
                 total - amount,
               ),
               if (longer != null)
                 CostBar(
-                  '$longer months',
-                  '${_m(loanPayment(amount, _rate, longer))} a month',
+                  L.monthsCount(longer),
+                  L.aMonth(_m(loanPayment(amount, _rate, longer))),
                   amount,
                   loanTotal(amount, _rate, longer) - amount,
                 ),
@@ -455,9 +458,11 @@ class _LoanToolState extends State<_LoanTool> {
           ),
           if (longer != null)
             Text(
-              'Stretching to $longer months lowers the bill by '
-              '${_m(pay - loanPayment(amount, _rate, longer))} a month but '
-              'costs ${_m(loanTotal(amount, _rate, longer) - total)} more.',
+              L.stretchNote(
+                longer,
+                _m(pay - loanPayment(amount, _rate, longer)),
+                _m(loanTotal(amount, _rate, longer) - total),
+              ),
               style: TextStyle(
                 fontSize: 16,
                 height: 1.5,
@@ -466,11 +471,9 @@ class _LoanToolState extends State<_LoanTool> {
               ),
             ),
         ],
-        const EstimateNote(
-          'Sales tax, title, and lender or dealer fees are not included.',
-        ),
+        EstimateNote(L.loanFeesNote),
         Expandable(
-          title: 'Tap to learn: ${loanTerm.name}',
+          title: L.tapToLearn(loanTerm.name),
           icon: Icons.menu_book_outlined,
           child: const TermBody(loanTerm),
         ),
@@ -514,19 +517,16 @@ class _WordLookupState extends State<_WordLookup> {
         TextField(
           key: const ValueKey('word-search'),
           controller: _q,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             prefixIcon: Icon(Icons.search),
-            hintText: 'Type a word you heard (e.g. APR, teaser)',
+            hintText: L.wordHint,
             border: OutlineInputBorder(),
           ),
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 12),
         if (hits.isEmpty)
-          Text(
-            'No match. Try a shorter word.',
-            style: TextStyle(fontSize: 15, color: c.muted),
-          ),
+          Text(L.noMatch, style: TextStyle(fontSize: 15, color: c.muted)),
         for (final t in hits)
           Builder(
             builder: (context) {

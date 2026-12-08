@@ -6,6 +6,7 @@ import 'editors.dart';
 import 'models.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'strings.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.store});
@@ -27,13 +28,13 @@ class HomePage extends StatelessWidget {
         // ---- Summary cards ----
         // Income is context, not the headline: a slim strip above the cards.
         if (store.hasIncome)
-          _IncomeStrip(
-            label: balance ? 'Balance' : 'Income',
+          IncomeStrip(
+            label: balance ? L.balance : L.income,
             amount: store.income!,
             weekly: store.weeklyIncome,
           ),
         SummaryCard(
-          title: 'Monthly Expense',
+          title: L.monthlyExpense,
           amount: store.expenseTotal,
           color: context.colors.expenseBlue,
           large: true,
@@ -48,20 +49,20 @@ class HomePage extends StatelessWidget {
         ),
         if (store.hasIncome && store.showWhatsLeft)
           SummaryCard(
-            title: balance ? 'Remaining Balance' : 'Remaining Income',
+            title: balance ? L.remainingBalance : L.remainingIncome,
             amount: store.whatsLeft,
             subtitle: balance
                 ? null
-                : '${money(store.whatsLeftWeekly)} per week',
+                : L.perWeekAmount(money(store.whatsLeftWeekly)),
             color: store.whatsLeft < 0
                 ? context.colors.negative
-                : context.colors.leftAmber,
+                : context.colors.savingsGreen,
           ),
         if (store.showsSection(FolderType.savings) &&
             (store.foldersOf(FolderType.savings).isNotEmpty ||
                 store.looseOf(FolderType.savings).files.isNotEmpty))
           SummaryCard(
-            title: 'Savings',
+            title: L.savings,
             amount: store.savingsTotal,
             color: context.colors.savingsGreen,
           ),
@@ -73,30 +74,27 @@ class HomePage extends StatelessWidget {
               color: f.paused
                   ? context.colors.muted
                   : context.colors.savingsGreen,
-              subtitle: f.paused ? 'Paused · not counted' : null,
+              subtitle: f.paused ? L.pausedNotCounted : null,
             ),
 
         // ---- Budget container: first, since budgeting comes first ----
         if (store.showsBudgetSection) ...[
           const SizedBox(height: 20),
-          _Section(
-            title: 'Budget',
-            accent: context.colors.leftAmber,
+          HomeSection(
+            title: L.tabBudget,
+            accent: context.colors.accentIndigo,
             total: store.currentOnHome
                 ? store.containerTotal(FolderType.budget)
                 : null,
             onAdd: () => confirmEditBudget(context, store),
-            addLabel: 'Edit Budget',
+            addLabel: L.editBudget,
             addIcon: Icons.edit_outlined,
             children: [
               if (store.currentOnHome) ...[
                 for (final f in store.foldersOf(FolderType.budget))
                   FolderTile(store: store, folder: f),
                 if (store.foldersOf(FolderType.budget).isEmpty)
-                  const _EmptyHint(
-                    'Tap Edit Budget to build your budget with the guided '
-                    'tour',
-                  ),
+                  EmptyHint(L.budgetEmptyHint),
               ],
               if (store.recommendedOnHome && store.hasIncome)
                 _RecommendedFolder(store: store),
@@ -111,15 +109,15 @@ class HomePage extends StatelessWidget {
             if (type == FolderType.subscription)
               _SubscriptionsSection(store: store)
             else
-              _Section(
+              HomeSection(
                 // With a budget on home, the rest are "Other Expenses".
                 title: type == FolderType.expense && store.showsBudgetSection
-                    ? 'Other Expenses'
+                    ? L.otherExpenses
                     : type.label,
                 accent: sectionAccent(context, type),
                 total: store.containerTotal(type),
                 subtitle: type == FolderType.savings && store.savingsInAYear > 0
-                    ? 'In a year: ${money(store.savingsInAYear.roundToDouble())}'
+                    ? L.inAYear(money(store.savingsInAYear.roundToDouble()))
                     : null,
                 onAdd: () => showAddToContainer(context, store, type),
                 children: [
@@ -138,21 +136,18 @@ class HomePage extends StatelessWidget {
                     FolderTile(store: store, folder: f),
                   if (store.foldersOf(type).isEmpty &&
                       store.looseOf(type).files.isEmpty)
-                    _EmptyHint(
+                    EmptyHint(
                       type == FolderType.expense
-                          ? 'Tap Add for a new expense or a folder '
-                                '(e.g. Bills, Car)'
-                          : 'Tap Add for a new savings item or a folder',
+                          ? L.expensesEmptyHint
+                          : L.savingsEmptyHint,
                     ),
                 ],
               ),
           ],
         if (!FolderType.containers.any(store.showsSection))
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 24),
-            child: _EmptyHint(
-              'All containers are hidden. Turn them back on in Settings.',
-            ),
+            child: EmptyHint(L.allHidden),
           ),
       ],
     );
@@ -164,13 +159,18 @@ Color sectionAccent(BuildContext context, FolderType type) => switch (type) {
   FolderType.expense => context.colors.expenseBlue,
   FolderType.savings => context.colors.savingsGreen,
   FolderType.subscription => context.colors.subscriptionPurple,
-  FolderType.budget => context.colors.leftAmber,
+  FolderType.budget => context.colors.accentIndigo,
 };
 
 /// Compact one-line "Income  $750 / wk  $3,250 / mo" bar shown above the
 /// summary cards. In balance mode it reads "Balance  $2,000".
-class _IncomeStrip extends StatelessWidget {
-  const _IncomeStrip({required this.label, required this.amount, this.weekly});
+class IncomeStrip extends StatelessWidget {
+  const IncomeStrip({
+    super.key,
+    required this.label,
+    required this.amount,
+    this.weekly,
+  });
 
   final String label;
   final double amount;
@@ -195,52 +195,59 @@ class _IncomeStrip extends StatelessWidget {
             color: context.colors.muted,
           ),
           const SizedBox(width: 8),
-          Text(
-            label,
-            style: TextStyle(fontSize: 15, color: context.colors.muted),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 15, color: context.colors.muted),
+            ),
           ),
           const SizedBox(width: 12),
-          // Shrinks (never overflows) on narrow phones.
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
+          // Shrinks (never overflows) on narrow phones; always flush right.
+          Flexible(
+            // Fills its share so the amount sits on the right edge.
+            child: Align(
               alignment: Alignment.centerRight,
-              child: Row(
-                children: [
-                  if (weekly != null) ...[
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (weekly != null) ...[
+                      Text(
+                        money(weekly!),
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: context.colors.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        L.perWeekShort,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: context.colors.muted,
+                        ),
+                      ),
+                    ],
                     Text(
-                      money(weekly!),
+                      money(amount),
                       style: TextStyle(
-                        fontSize: 15,
-                        color: context.colors.textSecondary,
-                        fontWeight: FontWeight.w500,
+                        fontSize: 17,
+                        color: context.colors.text,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    Text(
-                      ' / wk   ',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: context.colors.muted,
+                    if (weekly != null)
+                      Text(
+                        L.perMonthShort,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: context.colors.muted,
+                        ),
                       ),
-                    ),
                   ],
-                  Text(
-                    money(amount),
-                    style: TextStyle(
-                      fontSize: 17,
-                      color: context.colors.text,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (weekly != null)
-                    Text(
-                      ' / mo',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: context.colors.muted,
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
           ),
@@ -321,12 +328,13 @@ class SummaryCard extends StatelessWidget {
                 ),
               ),
             if (detail != null)
-              Opacity(
-                opacity: 0.6,
-                child: Text(
-                  detail!,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 15, color: color),
+              // Faded with the text colour (cheaper than an Opacity layer).
+              Text(
+                detail!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 15,
+                  color: color.withValues(alpha: color.a * 0.6),
                 ),
               ),
           ],
@@ -391,41 +399,41 @@ class FolderTile extends StatelessWidget {
                         ),
                         if (folder.paused) ...[
                           const SizedBox(width: 8),
-                          const _PausedBadge(),
+                          const PausedBadge(),
                         ],
                       ],
                     ),
                   ),
                   const SizedBox(width: 8),
                   // Tight, evenly spaced action group: pause · add · menu.
-                  _HeaderIcon(
+                  HeaderIcon(
                     tooltip: folder.paused
-                        ? 'Resume ${folder.name}'
-                        : 'Pause ${folder.name}',
+                        ? L.resumeFolder(folder.name)
+                        : L.pauseFolder(folder.name),
                     icon: folder.paused
                         ? Icons.play_circle_outline
                         : Icons.pause_circle_outline,
                     color: folder.paused
-                        ? context.colors.leftAmber
+                        ? context.colors.savingsGreen
                         : context.colors.muted,
                     onTap: () => store.togglePaused(folder),
                   ),
-                  const SizedBox(width: _HeaderIcon.gap),
-                  _HeaderIcon(
-                    tooltip: 'Add to ${folder.name}',
+                  const SizedBox(width: HeaderIcon.gap),
+                  HeaderIcon(
+                    tooltip: L.addToFolder(folder.name),
                     icon: Icons.add_circle,
                     onTap: () => showFileEditor(context, store, folder),
                   ),
-                  const SizedBox(width: _HeaderIcon.gap),
+                  const SizedBox(width: HeaderIcon.gap),
                   PopupMenuButton<String>(
-                    tooltip: 'Folder options',
+                    tooltip: L.folderOptions,
                     padding: EdgeInsets.zero,
                     color: context.colors.pill,
                     child: SizedBox.square(
-                      dimension: _HeaderIcon.size,
+                      dimension: HeaderIcon.size,
                       child: Icon(
                         Icons.more_vert,
-                        size: _HeaderIcon.iconSize,
+                        size: HeaderIcon.iconSize,
                         color: context.colors.muted,
                       ),
                     ),
@@ -437,12 +445,12 @@ class FolderTile extends StatelessWidget {
                       }
                     },
                     itemBuilder: (menu) => [
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'edit',
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: Icon(Icons.edit_outlined),
-                          title: Text('Edit folder'),
+                          title: Text(L.editFolder),
                         ),
                       ),
                       PopupMenuItem(
@@ -454,7 +462,7 @@ class FolderTile extends StatelessWidget {
                             color: menu.colors.negative,
                           ),
                           title: Text(
-                            'Delete folder',
+                            L.deleteFolder,
                             style: TextStyle(color: menu.colors.negative),
                           ),
                         ),
@@ -486,8 +494,7 @@ class FolderTile extends StatelessWidget {
                               file: file,
                             ),
                           ),
-                        if (folder.files.isEmpty)
-                          const _EmptyHint('Empty — tap + to add one'),
+                        if (folder.files.isEmpty) EmptyHint(L.folderEmpty),
                       ],
                     ),
                   ),
@@ -500,8 +507,9 @@ class FolderTile extends StatelessWidget {
 
 /// Compact round icon button used in folder headers, so all three header
 /// actions share one size and spacing.
-class _HeaderIcon extends StatelessWidget {
-  const _HeaderIcon({
+class HeaderIcon extends StatelessWidget {
+  const HeaderIcon({
+    super.key,
     required this.tooltip,
     required this.icon,
     required this.onTap,
@@ -540,22 +548,22 @@ class _HeaderIcon extends StatelessWidget {
 }
 
 /// Small amber "Paused" chip next to a paused folder's name.
-class _PausedBadge extends StatelessWidget {
-  const _PausedBadge();
+class PausedBadge extends StatelessWidget {
+  const PausedBadge({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: context.colors.leftAmber.withValues(alpha: 0.15),
+        color: context.colors.savingsGreen.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        'Paused',
+        L.paused,
         style: TextStyle(
           fontSize: 12,
-          color: context.colors.leftAmber,
+          color: context.colors.savingsGreen,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -581,18 +589,18 @@ class _FilePill extends StatelessWidget {
   String? _expiryText() {
     final days = file.daysLeft();
     if (days == null) return null;
-    if (days <= 0) return 'Removes today';
-    if (days == 1) return 'Removes tomorrow';
-    return 'Removes in $days days · ${shortDate(file.expiresOn!)}';
+    if (days <= 0) return L.removesToday;
+    if (days == 1) return L.removesTomorrow;
+    return L.removesIn(days, shortDate(file.expiresOn!));
   }
 
   @override
   Widget build(BuildContext context) {
     final details = [
-      if (file.saved != null) 'Saved ${money(file.saved!)}',
-      if (file.fromIncome) 'From income',
+      if (file.saved != null) L.savedAmount(money(file.saved!)),
+      if (file.fromIncome) L.fromIncome,
       if (file.cycle != BillingCycle.monthly)
-        '≈ ${money(file.value * file.cycle.perMonth)} / mo',
+        L.aboutPerMonth(money(file.value * file.cycle.perMonth)),
       ?_expiryText(),
     ].join(' · ');
     return Padding(
@@ -627,7 +635,7 @@ class _FilePill extends StatelessWidget {
                             ),
                             if (file.paused) ...[
                               const SizedBox(width: 8),
-                              const _PausedBadge(),
+                              const PausedBadge(),
                             ],
                           ],
                         ),
@@ -648,32 +656,36 @@ class _FilePill extends StatelessWidget {
                   const SizedBox(width: 12),
                   // Shrinks (never overflows) with very large text.
                   Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
+                    // Fills its share so the amount sits on the right edge.
+                    child: Align(
                       alignment: Alignment.centerRight,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            money(file.value),
-                            style: TextStyle(
-                              fontSize: 17,
-                              color: context.colors.text,
-                              fontWeight: FontWeight.w600,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                          if (showCycle || file.cycle != BillingCycle.monthly)
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                             Text(
-                              ' / ${file.cycle.short}',
+                              money(file.value),
                               style: TextStyle(
-                                fontSize: 12,
-                                color: context.colors.muted,
+                                fontSize: 17,
+                                color: context.colors.text,
+                                fontWeight: FontWeight.w600,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
-                        ],
+                            if (showCycle || file.cycle != BillingCycle.monthly)
+                              Text(
+                                ' / ${file.cycle.short}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: context.colors.muted,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -725,16 +737,16 @@ class _RecommendedFolderState extends State<_RecommendedFolder> {
                 children: [
                   AnimatedRotation(
                     turns: _collapsed ? -0.25 : 0,
-                    duration: const Duration(milliseconds: 150),
+                    duration: Duration(milliseconds: 150),
                     child: Icon(
                       Icons.expand_more,
                       color: context.colors.textSecondary,
                     ),
                   ),
-                  const SizedBox(width: 4),
+                  SizedBox(width: 4),
                   Flexible(
                     child: Text(
-                      'Estimated Budget · ${money(total.roundToDouble())}',
+                      L.estimatedBudgetTotal(money(total.roundToDouble())),
                       style: TextStyle(
                         fontSize: 17,
                         color: context.colors.text,
@@ -743,16 +755,16 @@ class _RecommendedFolderState extends State<_RecommendedFolder> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   _Badge(
-                    counted ? 'Counted' : 'Guide',
+                    counted ? L.counted : L.guide,
                     color: counted
                         ? context.colors.expenseBlue
                         : context.colors.muted,
                   ),
-                  const Spacer(),
+                  Spacer(),
                   Tooltip(
-                    message: 'Read-only · change it in Settings',
+                    message: L.readOnlyChangeInSettings,
                     child: Icon(
                       Icons.lock_outline,
                       size: 18,
@@ -765,10 +777,9 @@ class _RecommendedFolderState extends State<_RecommendedFolder> {
           ),
           if (!_collapsed && counted)
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+              padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
               child: Text(
-                'Switch off anything you already track in your own folders '
-                'so it isn\'t counted twice.',
+                L.switchOffTracked,
                 style: TextStyle(fontSize: 12, color: context.colors.muted),
               ),
             ),
@@ -805,7 +816,7 @@ class _RecommendedRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final off = counted && !on;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6, left: 4, right: 4),
+      padding: EdgeInsets.only(bottom: 6, left: 4, right: 4),
       child: Opacity(
         opacity: off ? 0.5 : 1,
         child: Container(
@@ -823,7 +834,7 @@ class _RecommendedRow extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  line.category.name,
+                  line.category.label,
                   style: TextStyle(
                     fontSize: 15,
                     color: context.colors.text,
@@ -838,7 +849,7 @@ class _RecommendedRow extends StatelessWidget {
                   color: context.colors.textSecondary,
                   fontWeight: FontWeight.w600,
                   decoration: off ? TextDecoration.lineThrough : null,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+                  fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),
               if (counted)
@@ -847,7 +858,7 @@ class _RecommendedRow extends StatelessWidget {
                   child: Switch(value: on, onChanged: onChanged),
                 )
               else
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
             ],
           ),
         ),
@@ -866,7 +877,7 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(8),
@@ -893,7 +904,7 @@ class _SubscriptionsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final list = store.subscriptions;
-    return _Section(
+    return HomeSection(
       title: FolderType.subscription.label,
       accent: sectionAccent(context, FolderType.subscription),
       total: list.total,
@@ -905,8 +916,7 @@ class _SubscriptionsSection extends StatelessWidget {
             showCycle: true,
             onTap: () => showFileEditor(context, store, list, file: file),
           ),
-        if (list.files.isEmpty)
-          const _EmptyHint('Tap Add to add one (e.g. Netflix, Spotify)'),
+        if (list.files.isEmpty) EmptyHint(L.subscriptionsEmptyHint),
       ],
     );
   }
@@ -914,27 +924,32 @@ class _SubscriptionsSection extends StatelessWidget {
 
 /// A titled block (Expenses / Savings / Subscriptions) on its own background so the two
 /// groups read as separate, with the add button in the header.
-class _Section extends StatelessWidget {
-  const _Section({
+class HomeSection extends StatelessWidget {
+  const HomeSection({
+    super.key,
     required this.title,
     required this.accent,
     required this.children,
     this.onAdd,
     this.total,
-    this.addLabel = 'Add',
+    this.addLabel,
     this.addIcon = Icons.add,
     this.subtitle,
+    this.addKey,
   });
 
   final String title;
   final Color accent;
+
+  /// Key for the header button (tests).
+  final Key? addKey;
 
   /// Monthly total shown next to the title ("Expenses · $1,240").
   final double? total;
 
   /// Header button; none when null.
   final VoidCallback? onAdd;
-  final String addLabel;
+  final String? addLabel;
   final IconData addIcon;
 
   /// Small line under the title (e.g. "In a year: $5,400").
@@ -989,15 +1004,20 @@ class _Section extends StatelessWidget {
               ),
               if (onAdd != null)
                 Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
+                  // Fills its share so the amount sits on the right edge.
+                  child: Align(
                     alignment: Alignment.centerRight,
-                    child: TextButton.icon(
-                      onPressed: onAdd,
-                      icon: Icon(addIcon, size: 18),
-                      label: Text(addLabel),
-                      style: TextButton.styleFrom(
-                        foregroundColor: context.colors.muted,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        key: addKey,
+                        onPressed: onAdd,
+                        icon: Icon(addIcon, size: 18),
+                        label: Text(addLabel ?? L.add),
+                        style: TextButton.styleFrom(
+                          foregroundColor: context.colors.muted,
+                        ),
                       ),
                     ),
                   ),
@@ -1024,8 +1044,8 @@ class _Section extends StatelessWidget {
   }
 }
 
-class _EmptyHint extends StatelessWidget {
-  const _EmptyHint(this.text);
+class EmptyHint extends StatelessWidget {
+  const EmptyHint(this.text, {super.key});
   final String text;
 
   @override

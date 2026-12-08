@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:expensive/main.dart';
 import 'package:expensive/store.dart';
 
+import 'tabs.dart';
+
 void phone(WidgetTester tester) {
   tester.view.physicalSize = const Size(1179, 2556);
   tester.view.devicePixelRatio = 3;
@@ -19,6 +21,7 @@ Future<void> reveal(WidgetTester tester, Finder f) async {
   await tester.pumpAndSettle();
 }
 
+
 void main() {
   testWidgets('Swipe between tabs; Learn and Calculator always there', (
     tester,
@@ -26,7 +29,7 @@ void main() {
     phone(tester);
     final store = ExpenseStore.memory();
     await tester.pumpWidget(ExpenseApp(store: store));
-    expect(find.byTooltip('Learn'), findsOneWidget);
+    expect(await hasTab(tester, 'Learn'), isTrue);
     expect(find.byTooltip('Calculator'), findsOneWidget);
     await tester.drag(find.byType(PageView), const Offset(-300, 0));
     await tester.pumpAndSettle();
@@ -40,7 +43,7 @@ void main() {
     phone(tester);
     final store = ExpenseStore.memory();
     await tester.pumpWidget(ExpenseApp(store: store));
-    await tester.tap(find.byTooltip('Learn'));
+    await openTab(tester, 'Learn');
     await tester.pumpAndSettle();
     expect(find.textContaining('For learning only'), findsOneWidget);
     await reveal(tester, find.byKey(const ValueKey('cc-try')));
@@ -55,7 +58,7 @@ void main() {
     phone(tester);
     final store = ExpenseStore.memory();
     await tester.pumpWidget(ExpenseApp(store: store));
-    await tester.tap(find.byTooltip('Calculator'));
+    await openTab(tester, 'Calculator');
     await tester.pumpAndSettle();
     // Loan cost is the first tool.
     expect(find.byKey(const ValueKey('loan-amount')), findsOneWidget);
@@ -83,7 +86,7 @@ void main() {
     phone(tester);
     final store = ExpenseStore.memory();
     await tester.pumpWidget(ExpenseApp(store: store));
-    await tester.tap(find.byTooltip('Learn'));
+    await openTab(tester, 'Learn');
     await tester.pumpAndSettle();
     expect(find.text('Step 1 · Plug the leaks'), findsOneWidget);
     expect(find.byKey(const Key('learn-back')), findsNothing);
@@ -138,7 +141,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('At a glance'), findsOneWidget);
     expect(find.text('Where your money goes'), findsOneWidget);
-    expect(find.byTooltip('Chart'), findsNothing);
+    expect(await hasTab(tester, 'Chart'), isFalse);
     await tester.tap(find.byKey(const Key('wide-open-learn')));
     await tester.pumpAndSettle();
     expect(find.text('Step 1 · Plug the leaks'), findsWidgets);

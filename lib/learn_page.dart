@@ -499,7 +499,7 @@ class _CarLoanCardState extends State<_CarLoanCard> {
     return LearnCard(
       step: _step1,
       icon: Icons.directions_car_outlined,
-      accent: c.leftAmber,
+      accent: c.accentIndigo,
       headline: 'A lower monthly payment can cost you more.',
       example: CostBars(
         summary:
@@ -604,7 +604,7 @@ class _MortgageCardState extends State<_MortgageCard> {
     return LearnCard(
       step: _step1,
       icon: Icons.house_outlined,
-      accent: c.leftAmber,
+      accent: c.accentIndigo,
       headline: 'Early mortgage payments are mostly interest.',
       example: CostBars(
         summary:

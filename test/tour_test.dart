@@ -1,9 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:expensive/business.dart';
 import 'package:expensive/main.dart';
 import 'package:expensive/models.dart';
 import 'package:expensive/store.dart';
+import 'package:expensive/strings.dart';
+
+import 'tabs.dart';
 
 void phone(WidgetTester tester) {
   tester.view.physicalSize = const Size(1179, 2556);
@@ -33,8 +37,12 @@ Future<void> next(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+
 void main() {
-  testWidgets('Welcome is a full screen with tour / skip', (tester) async {
+  setUp(() => AppShell.firstRunPointers = false);
+  testWidgets('Welcome is a full screen with mode choices / skip', (
+    tester,
+  ) async {
     phone(tester);
     final store = ExpenseStore.memory()..seenWelcome = false;
     await tester.pumpWidget(ExpenseApp(store: store));
@@ -43,8 +51,13 @@ void main() {
     expect(find.text('A place to view your expenses.'), findsOneWidget);
     // A screen, not a pop-up: nothing to tap behind it.
     expect(find.byType(Dialog), findsNothing);
-    expect(find.text('Start the guided tour'), findsOneWidget);
+    expect(find.byKey(const Key('mode-personal')), findsOneWidget);
+    expect(find.byKey(const Key('mode-business')), findsOneWidget);
+    expect(find.byKey(const Key('mode-both')), findsOneWidget);
+    expect(find.byKey(const Key('welcome-demo')), findsOneWidget);
+    expect(find.byKey(const Key('language-picker')), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Skip for now'));
     await tester.tap(find.text('Skip for now'));
     await tester.pumpAndSettle();
     expect(store.seenWelcome, isTrue);
@@ -58,8 +71,9 @@ void main() {
     final store = ExpenseStore.memory()..seenWelcome = false;
     await tester.pumpWidget(ExpenseApp(store: store));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Start the guided tour'));
+    await tester.tap(find.byKey(const Key('mode-personal')));
     await tester.pumpAndSettle();
+    expect(store.mode, AppMode.personal);
 
     // 1. Comfort (accessibility).
     expect(find.text('Make it comfortable'), findsOneWidget);
@@ -225,7 +239,7 @@ void main() {
     );
     expect(store.categorySpending('housing'), housingGuide + 100);
     await tester.pumpWidget(ExpenseApp(store: store));
-    await tester.tap(find.byTooltip('Budget'));
+    await openTab(tester, 'Budget');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Compare'));
     await tester.pumpAndSettle();
@@ -297,8 +311,9 @@ void main() {
     expect(find.text('ExpencyView has been updated'), findsOneWidget);
     await tester.tap(find.text("What's New?"));
     await tester.pumpAndSettle();
-    expect(find.text('Learn'), findsWidgets);
-    expect(find.text('Calculator'), findsWidgets);
+    expect(find.text(L.newBizTitle), findsOneWidget);
+    expect(find.text(L.newSpanishTitle), findsOneWidget);
+    expect(find.text(L.newPanelsTitle), findsOneWidget);
     expect(find.textContaining('count'), findsNothing); // no tracking item
     await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
@@ -335,7 +350,7 @@ void main() {
     final rent = store.tourFolder('housing')!.files.first;
     final power = store.tourFolder('housing')!.files.last;
     await tester.pumpWidget(ExpenseApp(store: store));
-    await tester.tap(find.byTooltip('Budget'));
+    await openTab(tester, 'Budget');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Compare'));
     await tester.pumpAndSettle();
@@ -388,7 +403,7 @@ void main() {
     );
     final rent = store.tourFolder('housing')!.files.single;
     await tester.pumpWidget(ExpenseApp(store: store));
-    await tester.tap(find.byTooltip('Budget'));
+    await openTab(tester, 'Budget');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Compare'));
     await tester.pumpAndSettle();

@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'feedback_frame.dart';
 import 'theme.dart';
+import 'strings.dart';
 
 /// Short link people can share; the long one below is what gets embedded.
 const feedbackShareUrl = 'https://forms.gle/nNkGkDSVuKyMyt6b8';
@@ -18,15 +19,14 @@ class FeedbackPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Scaffold(
-      appBar: AppBar(title: const Text('Send feedback')),
+      appBar: AppBar(title: Text(L.sendFeedback)),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: Text(
-              'Ideas, problems, anything you\'d change. It takes about a '
-              'minute and no account is needed.',
+              L.feedbackIntro,
               style: TextStyle(
                 fontSize: 15,
                 height: 1.5,
@@ -54,7 +54,7 @@ class FeedbackPage extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Sent to a Google Form. Only what you type is shared.',
+                      L.feedbackPrivacy,
                       style: TextStyle(fontSize: 13, color: c.muted),
                     ),
                   ),
@@ -64,7 +64,7 @@ class FeedbackPage extends StatelessWidget {
                       webOnlyWindowName: '_blank',
                     ),
                     icon: const Icon(Icons.open_in_new, size: 18),
-                    label: const Text('New tab'),
+                    label: Text(L.newTab),
                   ),
                 ],
               ),

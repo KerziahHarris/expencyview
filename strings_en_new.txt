@@ -1,0 +1,91 @@
+# ExpencyView UI text added after the first file (English). Format: key = text
+# Translate only the text after "=". Keep {placeholders} as they are.
+# "\n" means a line break.
+# Target: simple Mexican Spanish (es-MX), plain everyday words.
+# Return the same file with the text translated: same keys, same order.
+
+## Business: how you get paid
+bizStyleQ = How do you get paid?
+styleJobs = Per job
+styleJobsSub = Each customer is a job, like a tattoo, a haircut or a photo shoot. You plan them on a calendar.
+styleProducts = I sell products
+styleProductsSub = You make or stock products and sell them most days, like a bakery or a shop.
+styleNote = This changes what your business page shows. You can switch later in Edit setup.
+
+## Business: jobs calendar
+calendarTitle = Jobs calendar
+earned = Earned
+planned = Planned
+earnedNote = Jobs on days that have passed
+plannedNote = Jobs still to come
+oneJob = 1 job
+jobsCount = {n} jobs
+weekdayInitials = M T W T F S S
+previous = Previous
+calendarHint = Tap a day to add jobs. Future days count as planned.
+dayLabel = {date}: {jobs}, {amount}
+noJobsDay = No jobs on this day yet.
+pickProduct = Pick from your products
+pickProductNone = Add products (like "Small tattoo · $80") to pick them here in one tap.
+somethingElse = Something else
+jobName = What was it?
+fewer = One fewer
+more = One more
+loggedBadge = Logged as money in
+
+## Business: logging months
+monthOverTitle = {month} is over
+monthOverBody = You had {jobs} for {amount}. Log it as money in? You can change the amount first, for example if a job was cancelled.
+logIt = Log it
+later = Later
+pastRevenue = Past revenue
+pastRevenueEmpty = When a month ends, log what you made and it shows here.
+logMonth = Log a month
+monthReady = 1 finished month to log
+monthsReady = {n} finished months to log
+month = Month
+typedByHand = Typed in
+yearTotal = Total for {year}
+
+## Business: products
+productsTitle = Products
+productsEmptyJobs = Add the jobs you offer and their price, like "XL tattoo · $200". Then pick them on the calendar.
+productsEmptySell = Add what you sell: its price, what each one costs you, and how many sell in a month.
+unitCost = What one costs you
+soldPerMonth = Sold in an average month
+productDetail = About {n} a month · costs {cost} each
+productCostsLine = Cost of your products
+fromYourProducts = Worked out from your products
+otherMoneyInEmpty = Tips, grants or anything else that isn't a job or a product.
+
+## Business tour: steps
+bizStepStyleTitle = How you get paid
+bizStepStyleSubtitle = Businesses that work per job and ones that sell products need different numbers.
+bizStepStyleShort = How you get paid
+bizStepSellTitle = What you sell
+bizStepSellJobs = Add the jobs you do and what you charge. You'll pick from these on the calendar.
+bizStepSellProducts = Add your products: the price, what each costs you, and how many sell in a month.
+bizStepSellShort = What you sell
+bizStepSpaceTitle = Your space
+bizStepSpaceSubtitle = Where you work: rent, bills, insurance and phone.
+bizStepSpaceShort = Your space
+bizStepSuppliesTitle = Supplies
+bizStepSuppliesSubtitle = What you use up doing the work. These go up when you're busier.
+bizStepSuppliesShort = Supplies
+bizStepRunningTitle = Running the business
+bizStepRunningSubtitle = Software, accounting, licenses, loans and anyone you pay.
+bizStepRunningShort = Running costs
+bizStepSellingTitle = Fees and marketing
+bizStepSellingSubtitle = What it costs to get paid and to be found.
+bizStepSellingShort = Fees & marketing
+otherCosts = Other costs
+jobsToBreakEven = About {n} jobs a month cover your costs.
+bizMoneyOutMonth = Money out each month
+
+## Business: compare
+whatComparing = What are you comparing?
+egTopic = e.g. Flour, Ink, Ads
+topicOther = Other
+demoTopicFlour = Flour
+demoTopicAds = Ads
+optionsCount = {n} options

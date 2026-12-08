@@ -5,10 +5,14 @@ import 'package:expensive/main.dart';
 import 'package:expensive/models.dart';
 import 'package:expensive/store.dart';
 
+import 'tabs.dart';
+
 /// A container's title, which also shows its total ("Expenses · \$0").
 Finder title(String name) => find.textContaining('$name ·', findRichText: true);
 
+
 void main() {
+  setUp(() => AppShell.firstRunPointers = false);
   testWidgets('Add a folder and a file through the UI', (tester) async {
     tester.view.physicalSize = const Size(1179, 2556);
     tester.view.devicePixelRatio = 3;
@@ -272,11 +276,11 @@ void main() {
     addTearDown(tester.view.reset);
     final store = ExpenseStore.memory()..setPayAmount(4000);
     await tester.pumpWidget(ExpenseApp(store: store));
-    expect(find.byTooltip('Budget'), findsNothing);
+    expect(await hasTab(tester, 'Budget'), isFalse);
 
     store.setShowRecommended(true);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Budget'));
+    await openTab(tester, 'Budget');
     await tester.pumpAndSettle();
     expect(find.text('Estimated Budget'), findsOneWidget);
     expect(find.text('Toiletries'), findsOneWidget);
@@ -369,7 +373,9 @@ void main() {
     expect(find.textContaining('Expenses · \$1,060'), findsOneWidget);
   });
 
-  testWidgets('Footer: Budget sits left of Home', (tester) async {
+  testWidgets('Footer: only Personal, Business, Calculator; rest in menu', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1179, 2556);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -377,9 +383,14 @@ void main() {
       ..setPayAmount(3000)
       ..setShowRecommended(true);
     await tester.pumpWidget(ExpenseApp(store: store));
-    double x(String t) => tester.getCenter(find.byTooltip(t)).dx;
-    expect(x('Budget'), lessThan(x('Home')));
-    expect(x('Home'), lessThan(x('Chart')));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Home'), findsOneWidget);
+    expect(find.byTooltip('Calculator'), findsOneWidget);
+    expect(find.byTooltip('Budget'), findsNothing);
+    expect(find.byTooltip('Chart'), findsNothing);
+    // Budget and Chart are in the top-right menu.
+    await openTab(tester, 'Budget');
+    expect(await hasTab(tester, 'Chart'), isTrue);
   });
 
   testWidgets('Returning users do not see the welcome', (tester) async {

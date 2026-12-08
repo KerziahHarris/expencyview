@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'store.dart';
 import 'theme.dart';
+import 'strings.dart';
 
 /// Settings → Accessibility.
 class AccessibilityPage extends StatelessWidget {
@@ -12,7 +13,7 @@ class AccessibilityPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Accessibility')),
+      appBar: AppBar(title: Text(L.accessibility)),
       body: ListenableBuilder(
         listenable: store,
         builder: (context, _) => ListView(
@@ -48,10 +49,10 @@ class _TextSizeControlState extends State<TextSizeControl> {
 
   String get _label {
     final pct = (_value * 100).round();
-    if (pct < 95) return 'Smaller ($pct%)';
-    if (pct <= 105) return 'Standard ($pct%)';
-    if (pct <= 125) return 'Large ($pct%)';
-    return 'Extra large ($pct%)';
+    if (pct < 95) return L.textSizeSmaller(pct);
+    if (pct <= 105) return L.textSizeStandard(pct);
+    if (pct <= 125) return L.textSizeLarge(pct);
+    return L.textSizeExtraLarge(pct);
   }
 
   void _apply(double v) => widget.store.setTextScale(v);
@@ -79,7 +80,7 @@ class _TextSizeControlState extends State<TextSizeControl> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Text size',
+                  L.textSize,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -116,7 +117,7 @@ class _TextSizeControlState extends State<TextSizeControl> {
             ],
           ),
           const SizedBox(height: 8),
-          Text('Preview', style: TextStyle(fontSize: 12, color: c.muted)),
+          Text(L.preview, style: TextStyle(fontSize: 12, color: c.muted)),
           const SizedBox(height: 6),
           // Preview at the slider's size.
           MediaQuery(
@@ -135,11 +136,11 @@ class _TextSizeControlState extends State<TextSizeControl> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Rent',
+                          L.rent,
                           style: TextStyle(fontSize: 17, color: c.text),
                         ),
                         Text(
-                          'Housing · due every month',
+                          L.previewSubtitle,
                           style: TextStyle(fontSize: 12, color: c.muted),
                         ),
                       ],
@@ -162,7 +163,7 @@ class _TextSizeControlState extends State<TextSizeControl> {
             children: [
               Expanded(
                 child: Text(
-                  'Changes apply when you let go of the slider.',
+                  L.textSizeApplyHint,
                   style: TextStyle(fontSize: 12, color: c.muted),
                 ),
               ),
@@ -171,7 +172,7 @@ class _TextSizeControlState extends State<TextSizeControl> {
                   setState(() => _value = ExpenseStore.defaultTextScale);
                   _apply(ExpenseStore.defaultTextScale);
                 },
-                child: const Text('Reset'),
+                child: Text(L.reset),
               ),
             ],
           ),
@@ -203,12 +204,8 @@ class AppearanceSwitch extends StatelessWidget {
                 : Icons.light_mode_outlined,
             color: c.expenseBlue,
           ),
-          title: const Text('Dark mode'),
-          subtitle: Text(
-            store.darkMode
-                ? 'On: light text on a dark background'
-                : 'Off: light mode',
-          ),
+          title: Text(L.darkMode),
+          subtitle: Text(store.darkMode ? L.darkModeOn : L.darkModeOff),
           value: store.darkMode,
           onChanged: store.setDarkMode,
         ),
@@ -236,11 +233,9 @@ class HighContrastSwitch extends StatelessWidget {
           key: const Key('high-contrast'),
           contentPadding: EdgeInsets.zero,
           secondary: Icon(Icons.contrast, color: c.expenseBlue),
-          title: const Text('High contrast'),
+          title: Text(L.highContrast),
           subtitle: Text(
-            store.highContrast
-                ? 'On: stronger colors, easier to tell apart'
-                : 'Off: standard, softer colors',
+            store.highContrast ? L.highContrastOn : L.highContrastOff,
           ),
           value: store.highContrast,
           onChanged: store.setHighContrast,

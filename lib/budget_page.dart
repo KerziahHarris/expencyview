@@ -6,6 +6,7 @@ import 'models.dart';
 import 'tour.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'strings.dart';
 
 enum _BudgetView { guide, compare }
 
@@ -135,14 +136,14 @@ class _BudgetPageState extends State<BudgetPage> {
           if (_itemBoxes[file] case final ctrl?)
             box(
               file.name,
-              '${folder.loose ? folder.type.label : folder.name} · per month',
+              L.perMonthOf(folder.loose ? folder.type.label : folder.name),
               ctrl,
               ValueKey('edit-${file.id}'),
             ),
         if (_newBoxes[line.category.id] case final ctrl?)
           box(
-            'Add an amount',
-            'Saved to a "My budget" folder',
+            L.addAnAmount,
+            L.savedToMyBudget,
             ctrl,
             ValueKey('edit-new-${line.category.id}'),
           ),
@@ -189,8 +190,8 @@ class _BudgetPageState extends State<BudgetPage> {
     final store = widget.store;
     final lines = store.recommendedLines;
     final basis = store.usesBalance
-        ? 'your ${money(store.income ?? 0)} balance'
-        : '${money(store.income ?? 0)} / month';
+        ? L.yourBalanceOf(money(store.income ?? 0))
+        : L.amountPerMonthSlash(money(store.income ?? 0));
     final compare = _view == _BudgetView.compare;
 
     List<BudgetLine> linesOf(BudgetGroup g) => [
@@ -202,29 +203,29 @@ class _BudgetPageState extends State<BudgetPage> {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
         Text(
-          'Estimated Budget',
+          L.estimatedBudget,
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 26, color: context.colors.text),
         ),
         const SizedBox(height: 4),
         Text(
-          compare ? 'Your budget next to the guide' : 'Where $basis could go',
+          compare ? L.budgetVsGuide : L.whereCouldGo(basis),
           textAlign: TextAlign.center,
           style: TextStyle(color: context.colors.muted, fontSize: 16),
         ),
         const SizedBox(height: 14),
         SegmentedButton<_BudgetView>(
           showSelectedIcon: false,
-          segments: const [
+          segments: [
             ButtonSegment(
               value: _BudgetView.guide,
               icon: Icon(Icons.pie_chart_outline, size: 18),
-              label: Text('Guide'),
+              label: Text(L.guide),
             ),
             ButtonSegment(
               value: _BudgetView.compare,
               icon: Icon(Icons.compare_arrows, size: 18),
-              label: Text('Compare'),
+              label: Text(L.compare),
             ),
           ],
           selected: {_view},
@@ -242,21 +243,18 @@ class _BudgetPageState extends State<BudgetPage> {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 if (_editing) ...[
-                  TextButton(
-                    onPressed: _cancelEdit,
-                    child: const Text('Cancel'),
-                  ),
+                  TextButton(onPressed: _cancelEdit, child: Text(L.cancel)),
                   const SizedBox(width: 8),
                   FilledButton.icon(
                     onPressed: _apply,
                     icon: const Icon(Icons.check, size: 18),
-                    label: const Text('Save'),
+                    label: Text(L.save),
                   ),
                 ] else
                   OutlinedButton.icon(
                     onPressed: _startEdit,
                     icon: const Icon(Icons.edit_outlined, size: 18),
-                    label: const Text('Edit'),
+                    label: Text(L.edit),
                   ),
               ],
             ),
@@ -279,10 +277,7 @@ class _BudgetPageState extends State<BudgetPage> {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                'These are estimates based on typical U.S. household '
-                'spending, not financial advice. Rent, location and debt '
-                'change a lot from person to person, so treat this as a '
-                'starting point and adjust it to fit you.',
+                L.budgetDisclaimer,
                 style: TextStyle(
                   fontSize: 12,
                   height: 1.4,
@@ -320,7 +315,7 @@ class _BudgetPageState extends State<BudgetPage> {
               child: FilledButton.icon(
                 onPressed: dirty ? _apply : null,
                 icon: const Icon(Icons.check, size: 18),
-                label: Text(_editing ? 'Save' : 'Apply changes'),
+                label: Text(_editing ? L.save : L.applyChanges),
                 style: FilledButton.styleFrom(
                   elevation: 6,
                   shadowColor: Colors.black54,
@@ -336,7 +331,7 @@ class _BudgetPageState extends State<BudgetPage> {
 
 Color _groupAccent(BuildContext context, BudgetGroup group) => switch (group) {
   BudgetGroup.needs => context.colors.expenseBlue,
-  BudgetGroup.wants => context.colors.leftAmber,
+  BudgetGroup.wants => context.colors.accentIndigo,
   BudgetGroup.savings => context.colors.savingsGreen,
 };
 
@@ -415,7 +410,7 @@ class _HouseholdStepperState extends State<HouseholdStepper> {
           // so the box and "person/people" always fit on one line.
           Expanded(
             child: Text(
-              'Household',
+              L.household,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 15, color: context.colors.muted),
@@ -450,7 +445,7 @@ class _HouseholdStepperState extends State<HouseholdStepper> {
           const SizedBox(width: 8),
           // No fixed width, so "person"/"people" never wraps.
           Text(
-            n == 1 ? 'Person' : 'People',
+            n == 1 ? L.person : L.people,
             softWrap: false,
             style: TextStyle(fontSize: 15, color: context.colors.muted),
           ),
@@ -559,12 +554,12 @@ class _LineRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  line.category.name,
+                  line.category.label,
                   style: TextStyle(fontSize: 15, color: context.colors.text),
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  line.category.examples,
+                  line.category.examplesLabel,
                   style: TextStyle(fontSize: 12, color: context.colors.muted),
                 ),
               ],
@@ -618,29 +613,29 @@ class _Verdict {
     final fill = guide <= 0 ? 1.0 : (actual / guide).clamp(0.0, 1.0);
     final c = context.colors;
     if (diff.abs() < 0.5) {
-      return _Verdict('Right on the guide', c.savingsGreen, fill);
+      return _Verdict(L.rightOnGuide, c.savingsGreen, fill);
     }
     // For savings, putting away more than the guide is the good direction.
     if (group == BudgetGroup.savings) {
       return diff > 0
           ? _Verdict(
-              'Ahead by ${money(diff.roundToDouble())}',
+              L.aheadBy(money(diff.roundToDouble())),
               c.savingsGreen,
               fill,
             )
           : _Verdict(
-              'Short by ${money((-diff).roundToDouble())}',
-              c.leftAmber,
+              L.shortBy(money((-diff).roundToDouble())),
+              c.negative,
               fill,
             );
     }
     return diff < 0
         ? _Verdict(
-            'Saving ${money((-diff).roundToDouble())}',
+            L.savingBy(money((-diff).roundToDouble())),
             c.savingsGreen,
             fill,
           )
-        : _Verdict('Over by ${money(diff.roundToDouble())}', c.negative, fill);
+        : _Verdict(L.overBy(money(diff.roundToDouble())), c.negative, fill);
   }
 }
 
@@ -684,9 +679,7 @@ class _CompareSummary extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Nothing to compare yet. Build your budget with the guided '
-                  'tour and your amounts will show up here, category by '
-                  'category.',
+                  L.nothingToCompare,
                   style: TextStyle(fontSize: 14, height: 1.4, color: c.muted),
                 ),
                 const SizedBox(height: 10),
@@ -695,7 +688,7 @@ class _CompareSummary extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: () => confirmEditBudget(context, store),
                     icon: const Icon(Icons.edit_outlined, size: 18),
-                    label: const Text('Edit Budget'),
+                    label: Text(L.editBudget),
                   ),
                 ),
               ],
@@ -704,7 +697,7 @@ class _CompareSummary extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '$filled of ${lines.length} categories filled in',
+                  L.categoriesFilled(filled, lines.length),
                   style: TextStyle(fontSize: 13, color: c.muted),
                 ),
                 const SizedBox(height: 8),
@@ -712,14 +705,14 @@ class _CompareSummary extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _Stat(
-                        label: 'You spend',
+                        label: L.youSpend,
                         value: money(actual.roundToDouble()),
                         color: c.text,
                       ),
                     ),
                     Expanded(
                       child: _Stat(
-                        label: 'Guide',
+                        label: L.guide,
                         value: money(guide.roundToDouble()),
                         color: c.textSecondary,
                       ),
@@ -735,8 +728,7 @@ class _CompareSummary extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Needs and wants only; savings are compared separately '
-                  'below.',
+                  L.needsWantsOnly,
                   style: TextStyle(fontSize: 12, color: c.muted),
                 ),
               ],
@@ -832,7 +824,7 @@ class _CompareGroupCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    'Guide ${money(guideTotal.roundToDouble())}',
+                    L.guideAmount(money(guideTotal.roundToDouble())),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -841,7 +833,7 @@ class _CompareGroupCard extends StatelessWidget {
                   ),
                   if (filled.isNotEmpty)
                     Text(
-                      'You ${money(yourTotal.roundToDouble())}',
+                      L.youAmount(money(yourTotal.roundToDouble())),
                       style: TextStyle(
                         fontSize: 12,
                         color: context.colors.muted,
@@ -898,7 +890,7 @@ class _CompareRow extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    line.category.name,
+                    line.category.label,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -907,7 +899,7 @@ class _CompareRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Guide ${money(guide)}',
+                  L.guideAmount(money(guide)),
                   style: TextStyle(fontSize: 12, color: c.muted),
                 ),
               ],
@@ -931,7 +923,7 @@ class _CompareRow extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  line.category.name,
+                  line.category.label,
                   style: TextStyle(fontSize: 15, color: c.text),
                 ),
               ),
@@ -952,13 +944,13 @@ class _CompareRow extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Guide ${money(guide)}',
+                L.guideAmount(money(guide)),
                 style: TextStyle(fontSize: 12, color: c.muted),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  verdict?.text ?? 'Not in your budget',
+                  verdict?.text ?? L.notInBudget,
                   textAlign: TextAlign.right,
                   style: TextStyle(
                     fontSize: 12,

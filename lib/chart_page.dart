@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'models.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'strings.dart';
 
 /// Page Two: pie chart of where the monthly income goes.
 /// Only reachable when income has been entered.
@@ -42,7 +43,7 @@ class ChartPage extends StatelessWidget {
     if (store.recommendedContribution > 0) {
       slices.add(
         _Slice(
-          'Estimated Budget',
+          L.estimatedBudget,
           store.recommendedContribution,
           context.colors.expenseBlue,
         ),
@@ -54,7 +55,7 @@ class ChartPage extends StatelessWidget {
     if (left > 0) {
       slices.add(
         _Slice(
-          store.usesBalance ? 'Remaining balance' : 'Remaining income',
+          store.usesBalance ? L.remainingBalanceLower : L.remainingIncomeLower,
           left,
           context.colors.muted,
         ),
@@ -72,15 +73,17 @@ class ChartPage extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
         Text(
-          'Where your money goes',
+          L.whereMoneyGoes,
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 26, color: context.colors.text),
         ),
         Text(
           store.usesBalance
-              ? 'Balance ${money(store.income ?? 0)}'
-              : 'Income ${money(store.income ?? 0)} / month · '
-                    '${money(store.weeklyIncome ?? 0)} / week',
+              ? L.chartBalance(money(store.income ?? 0))
+              : L.chartIncome(
+                  money(store.income ?? 0),
+                  money(store.weeklyIncome ?? 0),
+                ),
           textAlign: TextAlign.center,
           style: TextStyle(color: context.colors.muted, fontSize: 16),
         ),
@@ -89,7 +92,7 @@ class ChartPage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(32),
             child: Text(
-              'Add some expenses to see the chart.',
+              L.chartEmpty,
               textAlign: TextAlign.center,
               style: TextStyle(color: context.colors.muted),
             ),
@@ -141,7 +144,7 @@ class ChartPage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 16),
               child: Text(
-                'Spending is over income by ${money(-store.whatsLeft)}',
+                L.overIncomeBy(money(-store.whatsLeft)),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: context.colors.negative),
               ),

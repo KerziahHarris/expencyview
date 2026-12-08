@@ -5,10 +5,13 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'budget.dart';
+import 'business.dart';
+import 'migration.dart';
 import 'models.dart';
+import 'strings.dart';
 
 /// Current app version, shown on App Info.
-const appVersion = '1.4.1';
+const appVersion = '1.5.0';
 
 /// What kind of release [appVersion] is, shown next to it on App Info
 /// (e.g. 'Hotfix'); empty for a regular release.
@@ -16,16 +19,62 @@ const appReleaseNote = '';
 
 /// The release whose "what's new" pop-up existing users get once. Hotfixes
 /// don't change it, so they don't bring the pop-up back.
-const noticeVersion = '1.4';
+const noticeVersion = '1.5';
 
 /// App state + persistence. Widgets listen to it with ListenableBuilder.
 class ExpenseStore extends ChangeNotifier {
-  ExpenseStore._(this._prefs) {
+  ExpenseStore._(this._prefs, [this._key = mainKey]) {
     _normalizeSubscriptions();
   }
 
-  static const _key = 'expense_tracker_v1';
+  /// Where the real data lives, and demo data (never the same key).
+  static const mainKey = 'expense_tracker_v1';
+  static const demoKey = 'expense_tracker_demo_v1';
+  final String _key;
   final SharedPreferences? _prefs;
+
+  /// True for the sample-data store (export is turned off there).
+  bool get isDemo => _key == demoKey;
+
+  /// Set when the saved data couldn't be opened (e.g. from a newer app).
+  /// Nothing is saved while it's set, so that data is never overwritten.
+  String? loadProblem;
+
+  // ---------- Modes and business (schema 2) ----------
+
+  AppMode mode = AppMode.personal;
+  BothView bothView = BothView.separate;
+
+  /// Percent of business profit added to personal income in merged view.
+  double ownerPayShare = 0;
+  BusinessData business = BusinessData();
+
+  bool get showsPersonal => mode != AppMode.business;
+  bool get showsBusiness => mode != AppMode.personal;
+
+  /// Owner pay that counts as personal income right now (merged view only).
+  double get payFromBusiness =>
+      mode == AppMode.both && bothView == BothView.merged
+      ? business.ownerPay(ownerPayShare)
+      : 0;
+
+  void setMode(AppMode m) {
+    mode = m;
+    _changed();
+  }
+
+  void setBothView(BothView v) {
+    bothView = v;
+    _changed();
+  }
+
+  void setOwnerPayShare(double v) {
+    ownerPayShare = v.clamp(0, 100);
+    _changed();
+  }
+
+  /// Call after changing [business] in place.
+  void updateBusiness() => _changed();
 
   final List<Folder> folders = [];
 
@@ -41,7 +90,15 @@ class ExpenseStore extends ChangeNotifier {
 
   /// The amount every total on home is measured against: monthly income
   /// (weekly × 4, bi-weekly × 2, salary ÷ 12), or the current balance as-is.
-  double? get income => payAmount == null
+  double? get income {
+    final own = personalIncome;
+    final extra = payFromBusiness;
+    if (extra <= 0) return own;
+    return (own ?? 0) + extra;
+  }
+
+  /// Income from what the user entered, without pay from the business.
+  double? get personalIncome => payAmount == null
       ? null
       : usesBalance
       ? payAmount
@@ -123,20 +180,95 @@ class ExpenseStore extends ChangeNotifier {
   static Future<ExpenseStore> load() async {
     final prefs = await SharedPreferences.getInstance();
     final store = ExpenseStore._(prefs);
-    final raw = prefs.getString(_key);
+    final raw = prefs.getString(mainKey);
     // First time on this device: welcome pop-up (not the update one).
     if (raw == null) store.seenWelcome = false;
-    if (raw != null) {
-      try {
-        store._fromJson(jsonDecode(raw) as Map<String, dynamic>);
-        store.appearance.value = store._look;
-        store.purgeExpired();
-      } catch (_) {
-        // Corrupt data: start fresh rather than crash.
-      }
-    }
+    if (raw != null) await store._loadSaved(raw, prefs);
     return store;
   }
+
+  /// Sample personal + business data for demo mode. It lives in memory
+  /// only (no storage at all), so it can never be saved over real data;
+  /// only the look (dark mode, text size, contrast) is copied from [lookFrom].
+  factory ExpenseStore.demo({ExpenseStore? lookFrom}) {
+    final store = ExpenseStore._(null, demoKey)
+      .._fromJson(const {})
+      ..mode = AppMode.both
+      ..seenWelcome = true
+      ..seenVersion = noticeVersion
+      ..tourDone = true
+      ..payFrequency = PayFrequency.monthly
+      ..payAmount = 3200
+      ..business = BusinessData.sample();
+    if (lookFrom != null) {
+      store
+        ..darkMode = lookFrom.darkMode
+        ..textScale = lookFrom.textScale
+        ..highContrast = lookFrom.highContrast;
+    }
+    store.folders.addAll([
+      Folder(
+        name: L.demoBills,
+        type: FolderType.expense,
+        files: [
+          EntryFile(name: L.demoRent, value: 1250),
+          EntryFile(name: L.demoInternet, value: 65),
+          EntryFile(name: L.demoPhone, value: 45),
+        ],
+      ),
+      Folder(
+        name: L.subscriptions,
+        type: FolderType.subscription,
+        loose: true,
+        files: [EntryFile(name: L.demoStreaming, value: 15.49)],
+      ),
+      Folder(
+        name: L.savings,
+        type: FolderType.savings,
+        loose: true,
+        files: [
+          EntryFile(
+            name: L.demoEmergency,
+            value: 150,
+            saved: 1200,
+            fromIncome: true,
+          ),
+        ],
+      ),
+    ]);
+    store
+      .._normalizeSubscriptions()
+      ..appearance.value = store._look;
+    return store;
+  }
+
+  /// Opens a saved blob: migrates old formats (keeping a copy of the
+  /// original first) and refuses formats from a newer app without touching
+  /// them.
+  Future<void> _loadSaved(String raw, SharedPreferences? prefs) async {
+    try {
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      final from = schemaOf(json);
+      final migrated = migrate(json);
+      if (from < currentSchema) {
+        await prefs?.setString('${_key}_backup_s$from', raw);
+      }
+      _fromJson(migrated);
+      appearance.value = _look;
+      purgeExpired();
+      if (from < currentSchema) saveNow();
+    } on NewerSchemaException catch (e) {
+      loadProblem = e.toString();
+    } catch (_) {
+      // Corrupt data: keep it saved, start with defaults in memory only.
+      loadProblem = L.errUnreadable;
+    }
+  }
+
+  /// Opens [raw] the same way as on launch (tests only).
+  @visibleForTesting
+  Future<void> loadSavedForTest(String raw, SharedPreferences prefs) =>
+      _loadSaved(raw, prefs);
 
   /// Loads saved data into this store (tests only).
   @visibleForTesting
@@ -566,10 +698,48 @@ class ExpenseStore extends ChangeNotifier {
   void saveNow() {
     _saveTimer?.cancel();
     _saveTimer = null;
+    if (loadProblem != null) return; // never overwrite unreadable data
     _prefs?.setString(_key, jsonEncode(_toJson()));
   }
 
+  // ---------- Backup (see backup.dart) ----------
+
+  /// Everything the user entered, in the current save format.
+  Map<String, dynamic> backupData() => _toJson();
+
+  /// Checks [data] (any supported schema) by loading it into a scratch
+  /// store first; throws before anything here changes. Returns the scratch
+  /// store so the caller can show a summary.
+  static ExpenseStore validateBackup(Map<String, dynamic> data) {
+    final scratch = ExpenseStore._(null);
+    scratch._fromJson(migrate(data));
+    return scratch;
+  }
+
+  /// Replaces all data with a validated backup. The current data is copied
+  /// to `<key>_before_import` first.
+  Future<void> restoreBackup(Map<String, dynamic> data) async {
+    if (isDemo) throw StateError('Restore is off in demo mode');
+    final migrated = migrate(data);
+    validateBackup(migrated);
+    final current = _prefs?.getString(_key);
+    if (current != null) {
+      await _prefs?.setString('${_key}_before_import', current);
+    }
+    _saveTimer?.cancel();
+    _fromJson(migrated);
+    loadProblem = null;
+    appearance.value = _look;
+    notifyListeners();
+    saveNow();
+  }
+
   Map<String, dynamic> _toJson() => {
+    'schema': currentSchema,
+    'mode': mode.name,
+    'bothView': bothView.name,
+    'ownerPayShare': ownerPayShare,
+    'business': business.toJson(),
     'payAmount': payAmount,
     'payFrequency': payFrequency.name,
     'showWhatsLeft': showWhatsLeft,
@@ -613,6 +783,21 @@ class ExpenseStore extends ChangeNotifier {
       payFrequency = PayFrequency.monthly;
       payAmount = legacyMonthly;
     }
+    mode = AppMode.values.firstWhere(
+      (m) => m.name == j['mode'],
+      orElse: () => AppMode.personal,
+    );
+    bothView = BothView.values.firstWhere(
+      (v) => v.name == j['bothView'],
+      orElse: () => BothView.separate,
+    );
+    ownerPayShare = ((j['ownerPayShare'] as num?)?.toDouble() ?? 0).clamp(
+      0,
+      100,
+    );
+    business = BusinessData.fromJson(
+      Map<String, dynamic>.from(j['business'] as Map? ?? const {}),
+    );
     showWhatsLeft = j['showWhatsLeft'] as bool? ?? true;
     showCycleCosts = j['showCycleCosts'] as bool? ?? false;
     darkMode = j['darkMode'] as bool? ?? false;

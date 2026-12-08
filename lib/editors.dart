@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'models.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'strings.dart';
 
 /// Bottom sheet for creating or editing a folder.
 /// Pass [folder] to edit; omit it to create a new one of [initialType].
@@ -24,10 +25,10 @@ Future<void> showFolderEditor(
 
 /// "New expense" / "New savings" / "New subscription".
 String newItemLabel(FolderType t) => switch (t) {
-  FolderType.expense => 'New expense',
-  FolderType.savings => 'New savings',
-  FolderType.subscription => 'New subscription',
-  FolderType.budget => 'New budget item',
+  FolderType.expense => L.newExpense,
+  FolderType.savings => L.newSavings,
+  FolderType.subscription => L.newSubscription,
+  FolderType.budget => L.newBudgetItem,
 };
 
 /// The container "+ Add" sheet: a switch between adding an item straight to
@@ -68,10 +69,10 @@ class _AddToContainerState extends State<_AddToContainer> {
           icon: const Icon(Icons.receipt_long_outlined, size: 18),
           label: Text(newItemLabel(widget.type)),
         ),
-        const ButtonSegment(
+        ButtonSegment(
           value: true,
           icon: Icon(Icons.create_new_folder_outlined, size: 18),
-          label: Text('New folder'),
+          label: Text(L.newFolder),
         ),
       ],
       selected: {_folder},
@@ -106,17 +107,18 @@ Future<bool> confirmDeleteFolder(
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text('Delete "${folder.name}"?'),
+      title: Text(L.deleteFolderQ(folder.name)),
       content: Text(
         count == 0
-            ? 'This folder is empty.'
-            : 'This also deletes the $count item${count == 1 ? '' : 's'} '
-                  'inside it. This can\'t be undone.',
+            ? L.folderIsEmpty
+            : count == 1
+            ? L.deleteFolderItem
+            : L.deleteFolderItems(count),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Cancel'),
+          child: Text(L.cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -124,7 +126,7 @@ Future<bool> confirmDeleteFolder(
             foregroundColor: ctx.colors.onHomeButton,
           ),
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('Delete'),
+          child: Text(L.delete),
         ),
       ],
     ),
@@ -207,9 +209,9 @@ class _FolderEditorState extends State<_FolderEditor> {
 
   @override
   Widget build(BuildContext context) {
-    return _SheetFrame(
+    return SheetFrame(
       top: widget.top,
-      title: _isNew ? 'New folder' : 'Folder settings',
+      title: _isNew ? L.newFolder : L.folderSettings,
       onSave: _save,
       onDelete: _isNew
           ? null
@@ -226,7 +228,7 @@ class _FolderEditorState extends State<_FolderEditor> {
           controller: _name,
           autofocus: _isNew,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(labelText: 'Folder name'),
+          decoration: InputDecoration(labelText: L.folderName),
           onSubmitted: (_) => _save(),
         ),
         // Budget folders always stay in the Budget container.
@@ -234,9 +236,9 @@ class _FolderEditorState extends State<_FolderEditor> {
           const SizedBox(height: 16),
           SegmentedButton<FolderType>(
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: FolderType.expense, label: Text('Expense')),
-              ButtonSegment(value: FolderType.savings, label: Text('Savings')),
+            segments: [
+              ButtonSegment(value: FolderType.expense, label: Text(L.expense)),
+              ButtonSegment(value: FolderType.savings, label: Text(L.savings)),
             ],
             selected: {_type},
             onSelectionChanged: (s) => setState(() => _type = s.first),
@@ -244,20 +246,20 @@ class _FolderEditorState extends State<_FolderEditor> {
         ],
         const SizedBox(height: 4),
         Text(
-          'How it shows on home',
+          L.howItShowsOnHome,
           style: TextStyle(fontSize: 13, color: context.colors.muted),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Show cost on home page'),
+          title: Text(L.showCostOnHome),
           value: _showCost,
           onChanged: (v) => setState(() => _showCost = v),
         ),
         if (_type == FolderType.savings)
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Show as a separate container'),
-            subtitle: const Text('Gets its own card at the top of home'),
+            title: Text(L.showAsSeparate),
+            subtitle: Text(L.showAsSeparateSub),
             value: _separate,
             onChanged: (v) => setState(() => _separate = v),
           ),
@@ -376,12 +378,12 @@ class _FileEditorState extends State<_FileEditor> {
       _value.text.replaceAll(RegExp(r'[,\$ ]'), ''),
     );
     if (name.isEmpty || value == null || value < 0) {
-      setState(() => _error = 'Enter a name and a valid amount');
+      setState(() => _error = L.enterNameAmount);
       return;
     }
     final days = _parsedDays;
     if (days == -1) {
-      setState(() => _daysError = 'Enter a whole number of days (1 or more)');
+      setState(() => _daysError = L.enterWholeDays);
       return;
     }
     final expiresOn = _expiryFor(days);
@@ -420,20 +422,20 @@ class _FileEditorState extends State<_FileEditor> {
   /// Helper line under the "Remove after" field.
   String _removalHint() {
     final days = _parsedDays;
-    if (days == null) return 'Leave blank to keep it until you delete it';
+    if (days == null) return L.leaveBlankKeep;
     if (days < 1) return ' ';
-    return 'Removes itself on ${shortDate(_expiryFor(days)!)}';
+    return L.removesItselfOn(shortDate(_expiryFor(days)!));
   }
 
   @override
   Widget build(BuildContext context) {
-    return _SheetFrame(
+    return SheetFrame(
       top: widget.top,
       title: _isNew
           ? (widget.folder.loose
                 ? newItemLabel(widget.folder.type)
-                : 'Add to ${widget.folder.name}')
-          : 'Edit ${widget.file!.name}',
+                : L.addToFolder(widget.folder.name))
+          : L.editItem(widget.file!.name),
       onSave: _save,
       onDelete: _isNew
           ? null
@@ -446,7 +448,7 @@ class _FileEditorState extends State<_FileEditor> {
           controller: _name,
           autofocus: _isNew,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(labelText: 'Name'),
+          decoration: InputDecoration(labelText: L.name),
         ),
         const SizedBox(height: 12),
         TextField(
@@ -457,10 +459,10 @@ class _FileEditorState extends State<_FileEditor> {
           ],
           decoration: InputDecoration(
             labelText: _isSubscription
-                ? 'Price'
+                ? L.price
                 : _isSavings
-                ? 'Amount per month'
-                : 'Amount',
+                ? L.amountPerMonth
+                : L.amount,
             prefixText: '\$ ',
             errorText: _error,
           ),
@@ -478,9 +480,9 @@ class _FileEditorState extends State<_FileEditor> {
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
             ],
-            decoration: const InputDecoration(
-              labelText: 'Saved so far (optional)',
-              helperText: 'Used to show how much you\'ll have in a year',
+            decoration: InputDecoration(
+              labelText: L.savedSoFar,
+              helperText: L.savedSoFarHelp,
               prefixText: '\$ ',
             ),
           ),
@@ -491,10 +493,10 @@ class _FileEditorState extends State<_FileEditor> {
             key: const ValueKey('cycle'),
             initialValue: _cycle,
             decoration: InputDecoration(
-              labelText: _isSubscription ? 'Billed' : 'How often',
+              labelText: _isSubscription ? L.billed : L.howOften,
               helperText: _cycle == BillingCycle.monthly
                   ? null
-                  : 'Counted as ${money(_cycleMonthly)} a month',
+                  : L.countedAsMonth(money(_cycleMonthly)),
             ),
             items: [
               for (final c
@@ -512,8 +514,8 @@ class _FileEditorState extends State<_FileEditor> {
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           decoration: InputDecoration(
-            labelText: 'Remove after (days)',
-            suffixText: 'days',
+            labelText: L.removeAfterDays,
+            suffixText: L.days,
             helperText: _removalHint(),
             errorText: _daysError,
           ),
@@ -524,8 +526,8 @@ class _FileEditorState extends State<_FileEditor> {
           const SizedBox(height: 8),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Comes out of my income'),
-            subtitle: const Text('Subtracts this from Remaining Income'),
+            title: Text(L.fromMyIncome),
+            subtitle: Text(L.fromMyIncomeSub),
             value: _fromIncome,
             onChanged: (v) => setState(() {
               _fromIncome = v;
@@ -535,16 +537,16 @@ class _FileEditorState extends State<_FileEditor> {
           if (_fromIncome)
             SwitchListTile(
               contentPadding: const EdgeInsets.only(left: 16),
-              title: const Text('Also count as a monthly expense'),
-              subtitle: const Text('Adds this to the Monthly Expense total'),
+              title: Text(L.alsoMonthly),
+              subtitle: Text(L.alsoMonthlySub),
               value: _includeAsExpense,
               onChanged: (v) => setState(() => _includeAsExpense = v),
             ),
         ],
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Paused'),
-          subtitle: const Text('Keeps it listed but leaves it out of totals'),
+          title: Text(L.paused),
+          subtitle: Text(L.pausedSub),
           value: _paused,
           onChanged: (v) => setState(() => _paused = v),
         ),
@@ -554,8 +556,9 @@ class _FileEditorState extends State<_FileEditor> {
 }
 
 /// Shared layout for both sheets: title, fields, Delete / Save row.
-class _SheetFrame extends StatelessWidget {
-  const _SheetFrame({
+class SheetFrame extends StatelessWidget {
+  const SheetFrame({
+    super.key,
     required this.title,
     required this.children,
     required this.onSave,
@@ -595,13 +598,13 @@ class _SheetFrame extends StatelessWidget {
                   TextButton.icon(
                     onPressed: onDelete,
                     icon: const Icon(Icons.delete_outline),
-                    label: const Text('Delete'),
+                    label: Text(L.delete),
                     style: TextButton.styleFrom(
                       foregroundColor: context.colors.negative,
                     ),
                   ),
                 const Spacer(),
-                FilledButton(onPressed: onSave, child: const Text('Save')),
+                FilledButton(onPressed: onSave, child: Text(L.save)),
               ],
             ),
           ],

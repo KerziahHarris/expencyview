@@ -1,10 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:expensive/home_page.dart' show IncomeStrip;
 import 'package:expensive/main.dart';
 import 'package:expensive/budget.dart';
 import 'package:expensive/models.dart';
 import 'package:expensive/store.dart';
+
+import 'tabs.dart';
+
 
 void main() {
   test('Expense math: Income - Expense_Total = Remaining_Income', () {
@@ -314,18 +318,38 @@ void main() {
     expect(find.text('\$1,000'), findsNWidgets(2)); // card + row
     expect(find.text('Rent'), findsOneWidget);
     // Chart needs income (Learn / Calculator are always there).
-    expect(find.byTooltip('Chart'), findsNothing);
+    expect(await hasTab(tester, 'Chart'), isFalse);
 
     store.setIncome(2500);
     await tester.pump();
     expect(find.text('Remaining Income'), findsOneWidget);
     expect(find.text('Income'), findsOneWidget);
     expect(find.text('\$1,500'), findsOneWidget);
-    expect(find.byIcon(Icons.pie_chart_rounded), findsOneWidget);
     expect(find.byIcon(Icons.home_rounded), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.pie_chart_rounded));
-    await tester.pumpAndSettle(); // pages slide now
+    // Chart is in the top-right menu now.
+    await openTab(tester, 'Chart');
     expect(find.text('Where your money goes'), findsOneWidget);
+  });
+
+  testWidgets('Rows: label next to its icon, amount at the right edge', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1179, 2556);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final store = ExpenseStore.memory()..setPayAmount(6000);
+    await tester.pumpWidget(ExpenseApp(store: store));
+    await tester.pumpAndSettle();
+    final strip = find.byType(IncomeStrip);
+    final box = tester.getRect(strip);
+    final icon = tester.getRect(
+      find.descendant(of: strip, matching: find.byType(Icon)),
+    );
+    final texts = find.descendant(of: strip, matching: find.byType(Text));
+    final label = tester.getRect(texts.first);
+    final amount = tester.getRect(texts.last);
+    expect(label.left - icon.right, lessThan(20));
+    expect(box.right - amount.right, lessThan(24));
   });
 }
