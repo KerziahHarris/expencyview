@@ -301,7 +301,7 @@ class _CoachState extends State<_Coach> with SingleTickerProviderStateMixin {
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: c.savingsGreen, width: 3),
+                        border: Border.all(color: c.leftAmber, width: 3),
                       ),
                     ),
                   ),
@@ -324,7 +324,7 @@ class _CoachState extends State<_Coach> with SingleTickerProviderStateMixin {
                             ? Icons.arrow_upward_rounded
                             : Icons.arrow_downward_rounded,
                         size: 44,
-                        color: c.savingsGreen,
+                        color: c.leftAmber,
                       ),
                     );
                   },

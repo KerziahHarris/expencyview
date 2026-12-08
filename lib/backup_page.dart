@@ -195,7 +195,7 @@ class _BackupPageState extends State<BackupPage> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: c.expenseBlue.withValues(alpha: 0.12),
+                color: c.leftAmber.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(L.passphraseWarning, style: TextStyle(color: c.text)),

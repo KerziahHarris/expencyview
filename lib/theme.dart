@@ -23,7 +23,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.expenseBlue,
     required this.savingsGreen,
     required this.subscriptionPurple,
-    required this.accentIndigo,
+    required this.leftAmber,
     required this.negative,
     required this.muted,
     required this.homeButton,
@@ -51,7 +51,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color expenseBlue;
   final Color savingsGreen;
   final Color subscriptionPurple;
-  final Color accentIndigo;
+  final Color leftAmber;
   final Color negative;
   final Color muted;
 
@@ -74,7 +74,7 @@ class AppColors extends ThemeExtension<AppColors> {
     expenseBlue: Color(0xFF7DD3FC),
     savingsGreen: Color(0xFF64FFDA),
     subscriptionPurple: Color(0xFFC4B5FD),
-    accentIndigo: Color(0xFFA5B4FC),
+    leftAmber: Color(0xFFFFD180),
     negative: Color(0xFFFF8A80),
     muted: Color(0xFF8A8D90),
     homeButton: Color(0xFFA6A6A6),
@@ -93,7 +93,7 @@ class AppColors extends ThemeExtension<AppColors> {
     expenseBlue: Color(0xFF0284C7),
     savingsGreen: Color(0xFF0F8A7E),
     subscriptionPurple: Color(0xFF7C3AED),
-    accentIndigo: Color(0xFF4F46E5),
+    leftAmber: Color(0xFFB45309),
     negative: Color(0xFFDC2626),
     muted: Color(0xFF6B7280),
     homeButton: Color(0xFF374151),
@@ -114,7 +114,7 @@ class AppColors extends ThemeExtension<AppColors> {
     expenseBlue: Color(0xFF7DD3FC),
     savingsGreen: Color(0xFF5EEAD4),
     subscriptionPurple: Color(0xFFC4B5FD),
-    accentIndigo: Color(0xFFA5B4FC),
+    leftAmber: Color(0xFFFFD180),
     negative: Color(0xFFFF9C94),
     muted: Color(0xFFA3A8AE),
     homeButton: Color(0xFFA6A6A6),
@@ -133,7 +133,7 @@ class AppColors extends ThemeExtension<AppColors> {
     expenseBlue: Color(0xFF0369A1),
     savingsGreen: Color(0xFF0D5C56),
     subscriptionPurple: Color(0xFF6D28D9),
-    accentIndigo: Color(0xFF3730A3),
+    leftAmber: Color(0xFF9A4A06),
     negative: Color(0xFFB42318),
     muted: Color(0xFF4B5563),
     homeButton: Color(0xFF0D5C56),

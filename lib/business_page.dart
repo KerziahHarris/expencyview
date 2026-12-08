@@ -740,7 +740,7 @@ class _EstimatorState extends State<_Estimator> {
     }
     return BizCard(
       title: L.whatIfTitle,
-      accent: c.accentIndigo,
+      accent: c.leftAmber,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: children,
@@ -763,7 +763,7 @@ class ProductsCard extends StatelessWidget {
     return BizCard(
       key: const Key('biz-products'),
       title: L.productsTitle,
-      accent: c.accentIndigo,
+      accent: c.leftAmber,
       total: b.isJobs ? null : b.productRevenue,
       addKey: const Key('biz-add-product'),
       onAdd: () => editProduct(context, store),

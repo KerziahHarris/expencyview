@@ -434,7 +434,7 @@ class _BizCostsPanel extends StatelessWidget {
                           minHeight: 8,
                           color: l.kind == CostKind.fixed
                               ? c.expenseBlue
-                              : c.accentIndigo,
+                              : c.leftAmber,
                           backgroundColor: c.row,
                         ),
                       ),

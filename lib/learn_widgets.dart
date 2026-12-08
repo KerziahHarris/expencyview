@@ -32,14 +32,14 @@ class EstimateBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: c.expenseBlue.withValues(alpha: 0.12),
+        color: c.leftAmber.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: c.expenseBlue.withValues(alpha: 0.45)),
+        border: Border.all(color: c.leftAmber.withValues(alpha: 0.45)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline, color: c.expenseBlue),
+          Icon(Icons.info_outline, color: c.leftAmber),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -595,7 +595,7 @@ class CostBars extends StatelessWidget {
                                 width: extraW,
                                 height: 22,
                                 child: CustomPaint(
-                                  painter: _StripePainter(c.savingsGreen),
+                                  painter: _StripePainter(c.leftAmber),
                                 ),
                               ),
                             ],

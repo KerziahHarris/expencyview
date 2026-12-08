@@ -331,7 +331,7 @@ class _BudgetPageState extends State<BudgetPage> {
 
 Color _groupAccent(BuildContext context, BudgetGroup group) => switch (group) {
   BudgetGroup.needs => context.colors.expenseBlue,
-  BudgetGroup.wants => context.colors.accentIndigo,
+  BudgetGroup.wants => context.colors.leftAmber,
   BudgetGroup.savings => context.colors.savingsGreen,
 };
 
@@ -625,7 +625,7 @@ class _Verdict {
             )
           : _Verdict(
               L.shortBy(money((-diff).roundToDouble())),
-              c.negative,
+              c.leftAmber,
               fill,
             );
     }

@@ -427,7 +427,7 @@ class _LoanToolState extends State<_LoanTool> {
           Row(
             children: [
               Expanded(child: _Stat(L.eachMonth, _m(pay), c.text)),
-              Expanded(child: _Stat(L.totalYouPay, _m(total), c.expenseBlue)),
+              Expanded(child: _Stat(L.totalYouPay, _m(total), c.negative)),
             ],
           ),
           const SizedBox(height: 14),

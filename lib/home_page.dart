@@ -82,7 +82,7 @@ class HomePage extends StatelessWidget {
           const SizedBox(height: 20),
           HomeSection(
             title: L.tabBudget,
-            accent: context.colors.accentIndigo,
+            accent: context.colors.leftAmber,
             total: store.currentOnHome
                 ? store.containerTotal(FolderType.budget)
                 : null,
@@ -159,7 +159,7 @@ Color sectionAccent(BuildContext context, FolderType type) => switch (type) {
   FolderType.expense => context.colors.expenseBlue,
   FolderType.savings => context.colors.savingsGreen,
   FolderType.subscription => context.colors.subscriptionPurple,
-  FolderType.budget => context.colors.accentIndigo,
+  FolderType.budget => context.colors.leftAmber,
 };
 
 /// Compact one-line "Income  $750 / wk  $3,250 / mo" bar shown above the
@@ -414,7 +414,7 @@ class FolderTile extends StatelessWidget {
                         ? Icons.play_circle_outline
                         : Icons.pause_circle_outline,
                     color: folder.paused
-                        ? context.colors.savingsGreen
+                        ? context.colors.leftAmber
                         : context.colors.muted,
                     onTap: () => store.togglePaused(folder),
                   ),
@@ -556,14 +556,14 @@ class PausedBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: context.colors.savingsGreen.withValues(alpha: 0.15),
+        color: context.colors.leftAmber.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         L.paused,
         style: TextStyle(
           fontSize: 12,
-          color: context.colors.savingsGreen,
+          color: context.colors.leftAmber,
           fontWeight: FontWeight.w600,
         ),
       ),
